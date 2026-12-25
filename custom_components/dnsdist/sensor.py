@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
-from homeassistant.components.sensor import SensorEntity, SensorEntityDescription, SensorStateClass
+from homeassistant.components.sensor import (
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfInformation, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
@@ -166,7 +171,9 @@ async def async_setup_entry(
         known_servers |= set(new_servers)
         async_add_entities(new_entities)
 
-    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_server_entities))
+    entry.async_on_unload(
+        coordinator.async_add_listener(_async_add_new_server_entities)
+    )
 
 
 class DnsdistMainSensor(DnsdistMainEntity, SensorEntity):

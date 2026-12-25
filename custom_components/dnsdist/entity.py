@@ -51,15 +51,15 @@ class DnsdistMainEntity(DnsdistBaseEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return main dnsdist device info."""
-        return DeviceInfo(
-            **main_device_fields(self._entry_id, self.coordinator.data)
-        )
+        return DeviceInfo(**main_device_fields(self._entry_id, self.coordinator.data))
 
 
 class DnsdistServerEntity(DnsdistBaseEntity):
     """Base entity for dnsdist backend server."""
 
-    def __init__(self, coordinator: DnsdistDataUpdateCoordinator, server_name: str) -> None:
+    def __init__(
+        self, coordinator: DnsdistDataUpdateCoordinator, server_name: str
+    ) -> None:
         """Initialize backend entity."""
         super().__init__(coordinator)
         self.server_name = server_name
@@ -77,7 +77,9 @@ class DnsdistServerEntity(DnsdistBaseEntity):
             name=f"DNSdist {self.server_name}",
             manufacturer="PowerDNS",
             model="dnsdist backend",
-            sw_version=self.coordinator.data.get("version") if self.coordinator.data else None,
+            sw_version=self.coordinator.data.get("version")
+            if self.coordinator.data
+            else None,
             via_device_id=self.coordinator.main_device_id,
         )
 

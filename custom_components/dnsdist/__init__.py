@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .api import DnsdistApiClient
 from .const import CONF_API_KEY, CONF_ENDPOINT, CONF_VERIFY_SSL, DOMAIN, PLATFORMS
 from .coordinator import DnsdistDataUpdateCoordinator
 from .entity import main_device_fields
-
 
 type DnsdistConfigEntry = ConfigEntry
 
@@ -55,7 +55,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> b
 
         for server_name in removed_servers:
             prefix = f"{entry.entry_id}_server_{server_name}_"
-            for entity_entry in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
+            for entity_entry in er.async_entries_for_config_entry(
+                entity_registry, entry.entry_id
+            ):
                 if entity_entry.unique_id.startswith(prefix):
                     entity_registry.async_remove(entity_entry.entity_id)
 

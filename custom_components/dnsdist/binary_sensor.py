@@ -25,7 +25,10 @@ async def async_setup_entry(
 
     known_servers = set(coordinator.server_names)
     async_add_entities(
-        [DnsdistServerStateBinarySensor(coordinator, name) for name in sorted(known_servers)]
+        [
+            DnsdistServerStateBinarySensor(coordinator, name)
+            for name in sorted(known_servers)
+        ]
     )
 
     @callback
@@ -41,7 +44,9 @@ async def async_setup_entry(
             [DnsdistServerStateBinarySensor(coordinator, name) for name in new_servers]
         )
 
-    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_server_entities))
+    entry.async_on_unload(
+        coordinator.async_add_listener(_async_add_new_server_entities)
+    )
 
 
 class DnsdistServerStateBinarySensor(DnsdistServerEntity, BinarySensorEntity):
