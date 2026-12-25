@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
     SensorStateClass,
@@ -41,7 +42,9 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
         key="uptime",
         translation_key="uptime",
         icon="mdi:clock",
+        device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.get("statistics", {}).get("uptime"),
     ),

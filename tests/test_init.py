@@ -60,7 +60,7 @@ async def test_entities(
     await setup_entry(hass, entry)
 
     expected = {
-        "sensor.dnsdist_server_uptime": "3600",
+        "sensor.dnsdist_server_uptime": "1.0",
         "sensor.dnsdist_server_fd_usage": "42",
         "sensor.dnsdist_server_memory_usage": "100.0",
         "sensor.dnsdist_server_queries": "1000",
@@ -127,4 +127,4 @@ async def test_outage_makes_entities_unavailable(
     assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
 
     await _refresh(hass, entry, aioclient_mock, json=status(backend("quad9")))
-    assert hass.states.get(entity_id).state == "3600"
+    assert hass.states.get(entity_id).state == "1.0"
