@@ -10,6 +10,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from .api import DnsdistApiClient
 from .const import CONF_API_KEY, CONF_ENDPOINT, CONF_VERIFY_SSL, DOMAIN, PLATFORMS
 from .coordinator import DnsdistDataUpdateCoordinator
+from .entity import main_device_fields
 
 
 type DnsdistConfigEntry = ConfigEntry
@@ -27,6 +28,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> b
     await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+
+    # Registered up front, so that the backend devices can be linked to it.
+    coordinator.main_device_id = (
+        dr.async_get(hass)
+        .async_get_or_create(
+            config_entry_id=entry.entry_id,
+            **main_device_fields(entry.entry_id, coordinator.data),
+        )
+        .id
+    )
 
     known_servers = set(coordinator.server_names)
 
@@ -48,11 +59,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> b
                 if entity_entry.unique_id.startswith(prefix):
                     entity_registry.async_remove(entity_entry.entity_id)
 
-            device_id = device_registry.async_get_device(
-                identifiers={(DOMAIN, f"{entry.entry_id}_server_{server_name}")}
+            device = device_registry.async_get_device_by_identifier(
+                (DOMAIN, f"{entry.entry_id}_server_{server_name}"), entry.entry_id
             )
-            if device_id is not None:
-                device_registry.async_remove_device(device_id.id)
+            if device is not None:
+                device_registry.async_remove_device(device.id)
 
         known_servers = current_servers
 

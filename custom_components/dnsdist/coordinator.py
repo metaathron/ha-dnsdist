@@ -17,6 +17,8 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetch dnsdist data periodically."""
 
     config_entry: ConfigEntry
+    # Registry ID of the main device, which the backend devices are linked to.
+    main_device_id: str
 
     def __init__(
         self,

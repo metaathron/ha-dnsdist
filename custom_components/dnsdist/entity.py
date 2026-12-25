@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -14,6 +16,17 @@ from .const import (
     MAIN_DEVICE_ID,
 )
 from .coordinator import DnsdistDataUpdateCoordinator
+
+
+def main_device_fields(entry_id: str, data: dict[str, Any] | None) -> dict[str, Any]:
+    """Describe the device of the dnsdist instance itself."""
+    return {
+        "identifiers": {(DOMAIN, f"{entry_id}_{MAIN_DEVICE_ID}")},
+        "name": "DNSdist Server",
+        "manufacturer": "PowerDNS",
+        "model": "dnsdist",
+        "sw_version": data.get("version") if data else None,
+    }
 
 
 class DnsdistBaseEntity(CoordinatorEntity[DnsdistDataUpdateCoordinator]):
@@ -39,11 +52,7 @@ class DnsdistMainEntity(DnsdistBaseEntity):
     def device_info(self) -> DeviceInfo:
         """Return main dnsdist device info."""
         return DeviceInfo(
-            identifiers={(DOMAIN, f"{self._entry_id}_{MAIN_DEVICE_ID}")},
-            name="DNSdist Server",
-            manufacturer="PowerDNS",
-            model="dnsdist",
-            sw_version=self.coordinator.data.get("version") if self.coordinator.data else None,
+            **main_device_fields(self._entry_id, self.coordinator.data)
         )
 
 
@@ -63,14 +72,13 @@ class DnsdistServerEntity(DnsdistBaseEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return backend device info."""
-        server = self.server or {}
         return DeviceInfo(
             identifiers={(DOMAIN, f"{self._entry_id}_server_{self.server_name}")},
             name=f"DNSdist {self.server_name}",
             manufacturer="PowerDNS",
             model="dnsdist backend",
             sw_version=self.coordinator.data.get("version") if self.coordinator.data else None,
-            via_device=(DOMAIN, f"{self._entry_id}_{MAIN_DEVICE_ID}"),
+            via_device_id=self.coordinator.main_device_id,
         )
 
     @property

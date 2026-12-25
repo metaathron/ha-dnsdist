@@ -9,6 +9,8 @@ https://dnsdist.org
 
 ## Installation
 
+Requires Home Assistant 2026.8 or newer.
+
 ### Installation via HACS
 
 1. Add this repository as a custom repository to HACS:

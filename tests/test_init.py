@@ -110,7 +110,9 @@ async def test_backends_are_added_and_removed(
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     assert not [entity for entity in entities if "quad9" in entity.unique_id]
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
-    assert {device.name for device in devices} == {"DNSdist Server", "DNSdist google"}
+    by_name = {device.name: device for device in devices}
+    assert by_name.keys() == {"DNSdist Server", "DNSdist google"}
+    assert by_name["DNSdist google"].via_device_id == by_name["DNSdist Server"].id
 
 
 async def test_outage_makes_entities_unavailable(
