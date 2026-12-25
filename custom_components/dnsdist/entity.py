@@ -26,6 +26,11 @@ class DnsdistBaseEntity(CoordinatorEntity[DnsdistDataUpdateCoordinator]):
         super().__init__(coordinator)
         self._entry_id = coordinator.config_entry.entry_id
 
+    @property
+    def suggested_object_id(self) -> str | None:
+        """Keep entity IDs in English, whatever language names are shown in."""
+        return self.translation_key
+
 
 class DnsdistMainEntity(DnsdistBaseEntity):
     """Base entity for main dnsdist device."""

@@ -48,6 +48,7 @@ class DnsdistServerStateBinarySensor(DnsdistServerEntity, BinarySensorEntity):
     """Connectivity state of a dnsdist backend."""
 
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_translation_key = "state"
 
     def __init__(
         self, coordinator: DnsdistDataUpdateCoordinator, server_name: str
@@ -55,7 +56,6 @@ class DnsdistServerStateBinarySensor(DnsdistServerEntity, BinarySensorEntity):
         """Initialize binary sensor."""
         super().__init__(coordinator, server_name)
         self._attr_unique_id = f"{self._entry_id}_server_{server_name}_state"
-        self._attr_name = "State"
 
     @property
     def is_on(self) -> bool | None:

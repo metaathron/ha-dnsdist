@@ -37,5 +37,44 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "uptime": {
+        "name": "Uptime"
+      },
+      "fd_usage": {
+        "name": "FD Usage"
+      },
+      "memory_usage": {
+        "name": "Memory Usage"
+      },
+      "queries": {
+        "name": "Queries"
+      },
+      "responses": {
+        "name": "Responses"
+      },
+      "self_answered": {
+        "name": "Self Answered"
+      },
+      "cache_hits": {
+        "name": "Cache Hits"
+      },
+      "cache_misses": {
+        "name": "Cache Misses"
+      },
+      "latency": {
+        "name": "Latency"
+      },
+      "drop_rate": {
+        "name": "Drop Rate"
+      }
+    },
+    "binary_sensor": {
+      "state": {
+        "name": "State"
+      }
+    }
   }
 }

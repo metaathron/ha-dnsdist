@@ -34,7 +34,7 @@ class DnsdistServerSensorDescription(SensorEntityDescription):
 MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
     DnsdistMainSensorDescription(
         key="uptime",
-        name="Uptime",
+        translation_key="uptime",
         icon="mdi:clock",
         native_unit_of_measurement=UnitOfTime.SECONDS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -42,14 +42,14 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
     ),
     DnsdistMainSensorDescription(
         key="fd_usage",
-        name="FD Usage",
+        translation_key="fd_usage",
         icon="mdi:file-cabinet",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.get("statistics", {}).get("fd-usage"),
     ),
     DnsdistMainSensorDescription(
         key="memory_usage",
-        name="Memory Usage",
+        translation_key="memory_usage",
         native_unit_of_measurement=UnitOfInformation.BYTES,
         device_class="data_size",
         state_class=SensorStateClass.MEASUREMENT,
@@ -58,35 +58,35 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
     ),
     DnsdistMainSensorDescription(
         key="queries",
-        name="Queries",
+        translation_key="queries",
         icon="mdi:counter",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda data: data.get("statistics", {}).get("queries"),
     ),
     DnsdistMainSensorDescription(
         key="responses",
-        name="Responses",
+        translation_key="responses",
         icon="mdi:counter",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda data: data.get("statistics", {}).get("responses"),
     ),
     DnsdistMainSensorDescription(
         key="self_answered",
-        name="Self Answered",
+        translation_key="self_answered",
         icon="mdi:reply",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda data: data.get("statistics", {}).get("self-answered"),
     ),
     DnsdistMainSensorDescription(
         key="cache_hits",
-        name="Cache Hits",
+        translation_key="cache_hits",
         icon="mdi:database-check-outline",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda data: data.get("statistics", {}).get("cache-hits"),
     ),
     DnsdistMainSensorDescription(
         key="cache_misses",
-        name="Cache Misses",
+        translation_key="cache_misses",
         icon="mdi:database-remove-outline",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda data: data.get("statistics", {}).get("cache-misses"),
@@ -96,21 +96,21 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
 SERVER_SENSORS: tuple[DnsdistServerSensorDescription, ...] = (
     DnsdistServerSensorDescription(
         key="queries",
-        name="Queries",
+        translation_key="queries",
         icon="mdi:counter",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda server: server.get("queries"),
     ),
     DnsdistServerSensorDescription(
         key="responses",
-        name="Responses",
+        translation_key="responses",
         icon="mdi:counter",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda server: server.get("responses"),
     ),
     DnsdistServerSensorDescription(
         key="latency",
-        name="Latency",
+        translation_key="latency",
         icon="mdi:timer",
         native_unit_of_measurement=UnitOfTime.MILLISECONDS,
         suggested_display_precision=1,
@@ -119,7 +119,7 @@ SERVER_SENSORS: tuple[DnsdistServerSensorDescription, ...] = (
     ),
     DnsdistServerSensorDescription(
         key="drop_rate",
-        name="Drop Rate",
+        translation_key="drop_rate",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda server: server.get("dropRate"),
     ),
@@ -183,7 +183,6 @@ class DnsdistMainSensor(DnsdistMainEntity, SensorEntity):
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = f"{self._entry_id}_main_{description.key}"
-        self._attr_name = description.name
 
     @property
     def native_value(self) -> Any:
@@ -208,7 +207,6 @@ class DnsdistServerSensor(DnsdistServerEntity, SensorEntity):
         self._attr_unique_id = (
             f"{self._entry_id}_server_{server_name}_{description.key}"
         )
-        self._attr_name = description.name
 
     @property
     def native_value(self) -> Any:

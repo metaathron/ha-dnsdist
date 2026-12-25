@@ -1,0 +1,80 @@
+{
+  "title": "dnsdist",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nastavení dnsdist",
+        "data": {
+          "endpoint": "Adresa API",
+          "api_key": "API klíč",
+          "verify_ssl": "Ověřovat SSL certifikát"
+        }
+      },
+      "reconfigure": {
+        "title": "Změna nastavení dnsdist",
+        "data": {
+          "endpoint": "Adresa API",
+          "api_key": "API klíč",
+          "verify_ssl": "Ověřovat SSL certifikát"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nepodařilo se připojit",
+      "invalid_auth": "Neplatný API klíč"
+    },
+    "abort": {
+      "already_configured": "Tato adresa API už je nastavená",
+      "reconfigure_successful": "Nastavení bylo úspěšně změněno"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti dnsdist",
+        "data": {
+          "scan_interval": "Interval aktualizace (sekundy)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "uptime": {
+        "name": "Doba běhu"
+      },
+      "fd_usage": {
+        "name": "Využití deskriptorů souborů"
+      },
+      "memory_usage": {
+        "name": "Využití paměti"
+      },
+      "queries": {
+        "name": "Dotazy"
+      },
+      "responses": {
+        "name": "Odpovědi"
+      },
+      "self_answered": {
+        "name": "Zodpovězeno přímo"
+      },
+      "cache_hits": {
+        "name": "Zásahy mezipaměti"
+      },
+      "cache_misses": {
+        "name": "Minutí mezipaměti"
+      },
+      "latency": {
+        "name": "Latence"
+      },
+      "drop_rate": {
+        "name": "Míra zahazování"
+      }
+    },
+    "binary_sensor": {
+      "state": {
+        "name": "Stav"
+      }
+    }
+  }
+}
