@@ -10,6 +10,7 @@
 
 ### Changed
 
+- Added the category shown in the Home Assistant Marketplace.
 - **Requires Home Assistant 2026.8 or newer.** The integration no longer uses the device registry calls that Home Assistant removes in 2027.8.
 - Uptime is shown in hours. Existing installations keep seconds, the unit can be changed in the settings of the entity.
 - Releases now include `dnsdist.zip`, which HACS installs.

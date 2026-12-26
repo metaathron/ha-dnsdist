@@ -1,8 +1,10 @@
 {
   "domain": "dnsdist",
   "name": "DNSdist",
+  "categories": ["computers_network.monitoring"],
   "codeowners": ["@metaathron"],
   "config_flow": true,
+  "connectivity": ["network"],
   "documentation": "https://github.com/metaathron/ha-dnsdist",
   "integration_type": "hub",
   "iot_class": "local_polling",
