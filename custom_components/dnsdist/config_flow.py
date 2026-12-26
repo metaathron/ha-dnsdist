@@ -9,6 +9,11 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, OptionsFlowWithReload
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 import voluptuous as vol
 
 from .api import DnsdistApiAuthError, DnsdistApiClient, DnsdistApiError
@@ -21,6 +26,9 @@ from .const import (
     DEFAULT_VERIFY_SSL,
     DOMAIN,
 )
+
+# Hidden while typing; the eye icon in the field shows the value.
+SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
 def _normalize_endpoint(endpoint: str) -> str:
@@ -167,7 +175,7 @@ def _build_config_schema(defaults: dict[str, Any] | None) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_ENDPOINT, default=defaults.get(CONF_ENDPOINT, "")): str,
-            vol.Required(CONF_API_KEY, default=defaults.get(CONF_API_KEY, "")): str,
+            vol.Required(CONF_API_KEY, default=defaults.get(CONF_API_KEY, "")): SECRET,
             vol.Required(
                 CONF_VERIFY_SSL,
                 default=defaults.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),
