@@ -2,6 +2,8 @@
 
 ### New
 
+- When dnsdist refuses the API key, Home Assistant asks for a new one.
+- Diagnostics can be downloaded from the page of the integration. Addresses, names and the API key are hidden.
 - Czech translation of the setup, options and entity names. Entity IDs stay in English.
 
 ### Fixed
@@ -18,6 +20,7 @@
 
 ### Development
 
+- The installation steps in the README are hidden in the Home Assistant Marketplace.
 - Tightened the permissions of the GitHub workflows, pinned the actions they use and added a security policy.
 - Added tests, linting and Dependabot.
 
