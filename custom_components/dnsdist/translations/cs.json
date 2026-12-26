@@ -10,6 +10,13 @@
           "verify_ssl": "Ověřovat SSL certifikát"
         }
       },
+      "reauth_confirm": {
+        "title": "Zadejte nový API klíč",
+        "description": "{name} odmítl uložený API klíč.",
+        "data": {
+          "api_key": "API klíč"
+        }
+      },
       "reconfigure": {
         "title": "Změna nastavení dnsdist",
         "data": {
@@ -24,6 +31,7 @@
       "invalid_auth": "Neplatný API klíč"
     },
     "abort": {
+      "reauth_successful": "Nové přihlašovací údaje fungují.",
       "already_configured": "Tato adresa API už je nastavená",
       "reconfigure_successful": "Nastavení bylo úspěšně změněno"
     }

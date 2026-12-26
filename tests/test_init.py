@@ -20,7 +20,7 @@ async def _refresh(
     """Poll dnsdist again with a new response."""
     mock.clear_requests()
     mock.get(ENDPOINT, **response)
-    await hass.data["dnsdist"][entry.entry_id].async_refresh()
+    await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
 
 
@@ -37,15 +37,13 @@ async def test_setup_and_unload(
     assert "dnsdist" not in hass.data
 
 
-@pytest.mark.parametrize("code", [401, 500])
 async def test_unreachable_at_startup_retries_setup(
     hass: HomeAssistant,
     entry: MockConfigEntry,
     aioclient_mock: AiohttpClientMocker,
-    code: int,
 ) -> None:
     """Setup is retried when dnsdist does not answer properly."""
-    aioclient_mock.get(ENDPOINT, status=code)
+    aioclient_mock.get(ENDPOINT, status=500)
     await setup_entry(hass, entry)
     assert entry.state is ConfigEntryState.SETUP_RETRY
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -10,10 +9,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import DnsdistApiClient
 from .const import CONF_API_KEY, CONF_ENDPOINT, CONF_VERIFY_SSL, DOMAIN, PLATFORMS
-from .coordinator import DnsdistDataUpdateCoordinator
+from .coordinator import DnsdistConfigEntry, DnsdistDataUpdateCoordinator
 from .entity import main_device_fields
-
-type DnsdistConfigEntry = ConfigEntry
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> bool:
@@ -27,7 +24,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> b
     coordinator = DnsdistDataUpdateCoordinator(hass, client, entry)
     await coordinator.async_config_entry_first_refresh()
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
 
     # Registered up front, so that the backend devices can be linked to it.
     coordinator.main_device_id = (
@@ -77,12 +74,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> b
 
 async def async_unload_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> bool:
     """Unload a config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok:
-        hass.data[DOMAIN].pop(entry.entry_id, None)
-        if not hass.data[DOMAIN]:
-            hass.data.pop(DOMAIN)
-    return unload_ok
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_reload_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> None:

@@ -6,22 +6,20 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .coordinator import DnsdistDataUpdateCoordinator
+from .coordinator import DnsdistConfigEntry, DnsdistDataUpdateCoordinator
 from .entity import DnsdistServerEntity
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: DnsdistConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up dnsdist binary sensors from a config entry."""
-    coordinator: DnsdistDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
 
     known_servers = set(coordinator.server_names)
     async_add_entities(

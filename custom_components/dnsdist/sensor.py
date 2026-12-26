@@ -12,14 +12,12 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfInformation, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
-from .coordinator import DnsdistDataUpdateCoordinator
+from .coordinator import DnsdistConfigEntry, DnsdistDataUpdateCoordinator
 from .entity import DnsdistMainEntity, DnsdistServerEntity
 
 
@@ -136,11 +134,11 @@ SERVER_SENSORS: tuple[DnsdistServerSensorDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: DnsdistConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up dnsdist sensors from a config entry."""
-    coordinator: DnsdistDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
 
     known_servers: set[str] = set()
 

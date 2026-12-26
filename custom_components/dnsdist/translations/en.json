@@ -10,6 +10,13 @@
           "verify_ssl": "Verify SSL certificate"
         }
       },
+      "reauth_confirm": {
+        "title": "Enter a new API key",
+        "description": "{name} refused the stored API key.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
       "reconfigure": {
         "title": "Reconfigure dnsdist",
         "data": {
@@ -24,6 +31,7 @@
       "invalid_auth": "Invalid API key"
     },
     "abort": {
+      "reauth_successful": "The new credentials work.",
       "already_configured": "This endpoint is already configured",
       "reconfigure_successful": "Reconfiguration was successful"
     }

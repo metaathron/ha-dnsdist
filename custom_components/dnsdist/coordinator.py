@@ -3,20 +3,26 @@
 from __future__ import annotations
 
 from datetime import timedelta
+import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import DnsdistApiAuthError, DnsdistApiClient, DnsdistApiError
 from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
 
+type DnsdistConfigEntry = ConfigEntry[DnsdistDataUpdateCoordinator]
+
+_LOGGER = logging.getLogger(__name__)
+
 
 class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetch dnsdist data periodically."""
 
-    config_entry: ConfigEntry
+    config_entry: DnsdistConfigEntry
     # Registry ID of the main device, which the backend devices are linked to.
     main_device_id: str
 
@@ -24,11 +30,10 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self,
         hass: HomeAssistant,
         client: DnsdistApiClient,
-        config_entry: ConfigEntry,
+        config_entry: DnsdistConfigEntry,
     ) -> None:
         """Initialize coordinator."""
         self.client = client
-        self.config_entry = config_entry
 
         update_interval = timedelta(
             seconds=config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
@@ -36,7 +41,8 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         super().__init__(
             hass,
-            logger=__import__("logging").getLogger(__name__),
+            _LOGGER,
+            config_entry=config_entry,
             name=DOMAIN,
             update_interval=update_interval,
         )
@@ -46,7 +52,7 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             return await self.client.async_get_status()
         except DnsdistApiAuthError as err:
-            raise UpdateFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(str(err)) from err
         except DnsdistApiError as err:
             raise UpdateFailed(str(err)) from err
 
