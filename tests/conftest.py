@@ -52,6 +52,11 @@ def status(*backends: dict[str, Any]) -> dict[str, Any]:
             "self-answered": 10,
             "cache-hits": 600,
             "cache-misses": 400,
+            "acl-drops": 1,
+            "dyn-blocked": 2,
+            "no-policy": 3,
+            "noncompliant-queries": 4,
+            "rule-drop": 5,
         },
         "servers": list(backends),
     }

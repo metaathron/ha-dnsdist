@@ -80,6 +80,9 @@
       },
       "cpu_usage": {
         "name": "Využití procesoru"
+      },
+      "dropped": {
+        "name": "Zahozené dotazy"
       }
     },
     "binary_sensor": {

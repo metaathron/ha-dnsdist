@@ -35,7 +35,31 @@ class DnsdistServerSensorDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
 
 
+# The reasons for which dnsdist drops a query. It has no total of its own.
+DROP_REASONS = (
+    "acl-drops",
+    "dyn-blocked",
+    "no-policy",
+    "noncompliant-queries",
+    "rule-drop",
+)
+
+
+def _dropped(data: dict[str, Any]) -> float | None:
+    """Return the number of queries dropped for any reason."""
+    statistics = data.get("statistics", {})
+    drops = [statistics[key] for key in DROP_REASONS if key in statistics]
+    return sum(drops) if drops else None
+
+
 MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
+    DnsdistMainSensorDescription(
+        key="dropped",
+        translation_key="dropped",
+        icon="mdi:cancel",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=_dropped,
+    ),
     DnsdistMainSensorDescription(
         key="cpu_usage",
         translation_key="cpu_usage",

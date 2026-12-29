@@ -80,6 +80,9 @@
       },
       "cpu_usage": {
         "name": "CPU Usage"
+      },
+      "dropped": {
+        "name": "Dropped Queries"
       }
     },
     "binary_sensor": {
