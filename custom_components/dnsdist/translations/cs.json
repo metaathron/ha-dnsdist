@@ -83,6 +83,12 @@
       },
       "dropped": {
         "name": "Zahozené dotazy"
+      },
+      "send_errors": {
+        "name": "Chyby odeslání"
+      },
+      "timeouts": {
+        "name": "Nezodpovězeno včas"
       }
     },
     "binary_sensor": {

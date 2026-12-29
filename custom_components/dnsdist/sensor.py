@@ -61,6 +61,20 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
         value_fn=_dropped,
     ),
     DnsdistMainSensorDescription(
+        key="send_errors",
+        translation_key="send_errors",
+        icon="mdi:upload-off",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda data: data.get("statistics", {}).get("downstream-send-errors"),
+    ),
+    DnsdistMainSensorDescription(
+        key="timeouts",
+        translation_key="timeouts",
+        icon="mdi:timer-alert-outline",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda data: data.get("statistics", {}).get("downstream-timeouts"),
+    ),
+    DnsdistMainSensorDescription(
         key="cpu_usage",
         translation_key="cpu_usage",
         icon="mdi:cpu-64-bit",

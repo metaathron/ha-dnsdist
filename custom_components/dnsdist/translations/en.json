@@ -83,6 +83,12 @@
       },
       "dropped": {
         "name": "Dropped Queries"
+      },
+      "send_errors": {
+        "name": "Send Errors"
+      },
+      "timeouts": {
+        "name": "Timeouts"
       }
     },
     "binary_sensor": {

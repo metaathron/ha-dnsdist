@@ -52,6 +52,8 @@ def status(*backends: dict[str, Any]) -> dict[str, Any]:
             "self-answered": 10,
             "cache-hits": 600,
             "cache-misses": 400,
+            "downstream-send-errors": 7,
+            "downstream-timeouts": 8,
             "acl-drops": 1,
             "dyn-blocked": 2,
             "no-policy": 3,
