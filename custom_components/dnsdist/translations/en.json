@@ -100,6 +100,15 @@
           "upgrade_recommended": "Upgrade recommended",
           "upgrade_required": "Upgrade required"
         }
+      },
+      "outstanding": {
+        "name": "Outstanding Queries"
+      },
+      "qps": {
+        "name": "Queries per Second"
+      },
+      "health_check_failures": {
+        "name": "Failed Health Checks"
       }
     },
     "binary_sensor": {

@@ -185,7 +185,7 @@ async def test_removed_backend_with_a_similar_name(
     await _refresh(hass, entry, aioclient_mock, json=status(backend("dns_2")))
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     backends = [entity for entity in entities if "_server_" in entity.unique_id]
-    assert len(backends) == 5
+    assert len(backends) == 8
     assert all("_server_dns_2_" in entity.unique_id for entity in backends)
 
 
@@ -277,3 +277,19 @@ async def test_security_status(
     aioclient_mock.get(ENDPOINT, json=data)
     await setup_entry(hass, entry)
     assert hass.states.get("sensor.dnsdist_server_security_status").state == expected
+
+
+async def test_optional_sensors_of_a_backend(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """They exist, but the user has to enable them."""
+    aioclient_mock.get(ENDPOINT, json=status(backend("quad9")))
+    with patch(
+        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default", True
+    ):
+        await setup_entry(hass, entry)
+    expected = {"outstanding": "3", "qps": "4.5", "health_check_failures": "6"}
+    for key, value in expected.items():
+        assert hass.states.get(f"sensor.dnsdist_quad9_{key}").state == value

@@ -231,6 +231,33 @@ SERVER_SENSORS: tuple[DnsdistServerSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda server: server.get("dropRate"),
     ),
+    DnsdistServerSensorDescription(
+        key="outstanding",
+        translation_key="outstanding",
+        icon="mdi:tray-full",
+        entity_registry_enabled_default=False,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda server: server.get("outstanding"),
+    ),
+    DnsdistServerSensorDescription(
+        key="qps",
+        translation_key="qps",
+        icon="mdi:speedometer",
+        native_unit_of_measurement="q/s",
+        entity_registry_enabled_default=False,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda server: server.get("qps"),
+    ),
+    # Not reported by dnsdist older than 1.9.
+    DnsdistServerSensorDescription(
+        key="health_check_failures",
+        translation_key="health_check_failures",
+        icon="mdi:heart-broken",
+        entity_registry_enabled_default=False,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda server: server.get("healthCheckFailures"),
+    ),
 )
 
 

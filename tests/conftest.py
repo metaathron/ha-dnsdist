@@ -35,6 +35,9 @@ def backend(name: str, **values: Any) -> dict[str, Any]:
         "responses": 90,
         "latency": 12.5,
         "dropRate": 0.0,
+        "outstanding": 3,
+        "qps": 4.5,
+        "healthCheckFailures": 6,
         **values,
     }
 

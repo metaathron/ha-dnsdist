@@ -100,6 +100,15 @@
           "upgrade_recommended": "Doporučena aktualizace",
           "upgrade_required": "Nutná aktualizace"
         }
+      },
+      "outstanding": {
+        "name": "Čekající dotazy"
+      },
+      "qps": {
+        "name": "Dotazy za sekundu"
+      },
+      "health_check_failures": {
+        "name": "Neúspěšné kontroly"
       }
     },
     "binary_sensor": {
