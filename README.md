@@ -71,7 +71,7 @@ Represents the dnsdist instance.
 **Button:**
 - `dnsdist_clear_cache` – clears the cache of all pools
 
-The button and dynamic blocks need an endpoint that ends with `/api/v1/servers/localhost`.
+The button and dynamic blocks need an endpoint that ends with `/api/v1/servers/localhost`. The sensor of dynamic blocks is missing if dnsdist does not report them, for example in the smaller of the two OpenWrt packages (`dnsdist`, not `dnsdist-full`).
 
 ---
 

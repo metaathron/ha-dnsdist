@@ -83,13 +83,21 @@ async def test_unavailable_list_breaks_nothing(
     aioclient_mock: AiohttpClientMocker,
     response: dict[str, Any],
 ) -> None:
-    """It is unknown rather than zero, and the rest keeps working."""
+    """The sensor waits for the first list and is unknown without the next ones."""
     aioclient_mock.get(ENDPOINT, json=status())
     aioclient_mock.get(BLOCKS, **response)
     await setup_entry(hass, entry)
-    assert hass.states.get(SENSOR).state == STATE_UNKNOWN
+    assert hass.states.get(SENSOR) is None
     assert hass.states.get("sensor.dnsdist_server_queries").state == "1000"
     assert not hass.config_entries.flow.async_progress()
+
+    for answer, expected in (({"json": {}}, "0"), (response, STATE_UNKNOWN)):
+        aioclient_mock.clear_requests()
+        aioclient_mock.get(ENDPOINT, json=status())
+        aioclient_mock.get(BLOCKS, **answer)
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+        assert hass.states.get(SENSOR).state == expected
 
 
 async def test_no_sensor_without_the_address(

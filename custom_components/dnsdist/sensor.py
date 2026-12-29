@@ -290,8 +290,6 @@ async def async_setup_entry(
     entities: list[CoordinatorEntity] = [
         DnsdistMainSensor(coordinator, description) for description in MAIN_SENSORS
     ]
-    if coordinator.client.root is not None:
-        entities.append(DnsdistDynamicBlocksSensor(coordinator))
 
     for server_name in sorted(coordinator.server_names):
         known_servers.add(server_name)
@@ -324,6 +322,22 @@ async def async_setup_entry(
     entry.async_on_unload(
         coordinator.async_add_listener(_async_add_new_server_entities)
     )
+
+    has_dynamic_blocks = False
+
+    @callback
+    def _async_add_dynamic_blocks() -> None:
+        """Add the sensor once dnsdist answers. Smaller builds never do."""
+        nonlocal has_dynamic_blocks
+        if (
+            not has_dynamic_blocks
+            and coordinator.data.get(KEY_DYNAMIC_BLOCKS) is not None
+        ):
+            has_dynamic_blocks = True
+            async_add_entities([DnsdistDynamicBlocksSensor(coordinator)])
+
+    _async_add_dynamic_blocks()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_dynamic_blocks))
 
     known_rules: set[str] = set()
 
