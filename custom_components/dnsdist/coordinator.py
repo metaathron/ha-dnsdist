@@ -63,6 +63,12 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for server in (self.data or {}).get("servers", []):
             # The name is optional in dnsdist, the address is not.
             name = str(server.get("name") or "").strip() or server.get("address")
+            if name in servers:
+                # Names do not have to be unique either. The first backend keeps
+                # the plain name, and with it the entities it always had.
+                name = f"{name} ({server.get('address')})"
+            if name in servers:
+                name = f"{name} #{server.get('id')}"
             if name:
                 servers[name] = server
         return servers

@@ -142,3 +142,27 @@ async def test_backend_without_a_name(
     await setup_entry(hass, entry)
     assert _devices(hass, entry) == {"DNSdist Server", "DNSdist 192.0.2.1:53"}
     assert hass.states.get("sensor.dnsdist_192_0_2_1_53_queries").state == "100"
+
+
+async def test_backends_with_the_same_name(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A backend that is down does not hide behind another one."""
+    aioclient_mock.get(
+        ENDPOINT,
+        json=status(
+            backend("dns"),
+            backend("dns", id=1, address="192.0.2.2:53", state="down"),
+            backend("dns", id=2, address="192.0.2.2:53"),
+        ),
+    )
+    await setup_entry(hass, entry)
+    assert _devices(hass, entry) == {
+        "DNSdist Server",
+        "DNSdist dns",
+        "DNSdist dns (192.0.2.2:53)",
+        "DNSdist dns (192.0.2.2:53) #2",
+    }
+    assert hass.states.get("binary_sensor.dnsdist_dns_state").state == STATE_ON
+    entity_id = "binary_sensor.dnsdist_dns_192_0_2_2_53_state"
+    assert hass.states.get(entity_id).state == STATE_OFF
