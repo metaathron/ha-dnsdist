@@ -11,6 +11,9 @@ from yarl import URL
 
 from .const import REQUEST_TIMEOUT, STATUS_PATH
 
+MAX_REDIRECTS = 3
+REDIRECTS = (301, 302, 303, 307, 308)
+
 
 class DnsdistApiError(Exception):
     """Base exception for dnsdist API errors."""
@@ -18,6 +21,20 @@ class DnsdistApiError(Exception):
 
 class DnsdistApiAuthError(DnsdistApiError):
     """Authentication error from dnsdist API."""
+
+
+def _redirect(source: URL, location: str) -> URL:
+    """Return where to go next, unless it would give the API key away.
+
+    dnsdist itself never redirects, but a proxy can, for example to HTTPS or to
+    a login page of another server.
+    """
+    target = source.join(URL(location))
+    if target.host != source.host or (
+        source.scheme == "https" and target.scheme != "https"
+    ):
+        raise DnsdistApiError(f"dnsdist API redirects to {target.origin()}")
+    return target
 
 
 @dataclass(slots=True)
@@ -74,23 +91,26 @@ class DnsdistApiClient:
         self, method: str, url: str, params: dict[str, str] | None = None
     ) -> Any:
         """Send a request and return the decoded answer."""
+        # Encoded here, because dnsdist does not take a plus for a space.
+        query = f"?{urlencode(params, quote_via=quote)}" if params else ""
+        target = URL(f"{url}{query}", encoded=True)
         try:
-            async with self.session.request(
-                method,
-                # Encoded here, because dnsdist does not take a plus for a space.
-                URL(f"{url}?{urlencode(params, quote_via=quote)}", encoded=True)
-                if params
-                else url,
-                headers={"X-API-Key": self.api_key},
-                ssl=self.verify_ssl,
-                timeout=ClientTimeout(total=REQUEST_TIMEOUT),
-            ) as response:
-                if response.status in (401, 403):
-                    raise DnsdistApiAuthError("Invalid API key")
-                response.raise_for_status()
-                return await response.json()
-        except DnsdistApiAuthError:
-            raise
+            for _ in range(MAX_REDIRECTS + 1):
+                async with self.session.request(
+                    method,
+                    target,
+                    headers={"X-API-Key": self.api_key},
+                    ssl=self.verify_ssl,
+                    timeout=ClientTimeout(total=REQUEST_TIMEOUT),
+                    allow_redirects=False,
+                ) as response:
+                    if response.status in (401, 403):
+                        raise DnsdistApiAuthError("Invalid API key")
+                    if response.status not in REDIRECTS:
+                        response.raise_for_status()
+                        return await response.json()
+                    target = _redirect(target, response.headers.get("Location", ""))
+            raise DnsdistApiError("dnsdist API redirects too many times")
         except ClientResponseError as err:
             raise DnsdistApiError(
                 f"dnsdist API returned HTTP {err.status}: {err.message}"

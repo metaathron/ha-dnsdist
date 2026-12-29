@@ -12,6 +12,7 @@
 ### Fixed
 
 - Backends that are asked over TLS or HTTPS show their latency instead of zero.
+- The API key is no longer sent to another server, or without encryption, when a proxy redirects there. Redirects to HTTPS on the same server still work.
 
 ## v1.3.0
 

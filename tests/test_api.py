@@ -72,3 +72,34 @@ async def test_timeout() -> None:
     with pytest.raises(DnsdistApiError, match="did not answer in time"):
         await DnsdistApiClient(session, ENDPOINT, "secret").async_get_status()
     assert session.request.call_args.kwargs["timeout"].total == 10
+
+
+async def test_redirect_to_https_is_followed(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Proxies often do that and the setup of users relies on it."""
+    secure = ENDPOINT.replace("http://dnsdist.local:8083", "https://dnsdist.local")
+    aioclient_mock.get(ENDPOINT, status=301, headers={"Location": secure})
+    aioclient_mock.get(secure, json=status())
+    assert await _client(hass).async_get_status() == status()
+
+
+@pytest.mark.parametrize(
+    ("source", "location"),
+    [
+        (ENDPOINT, "https://login.example.com/"),
+        (ENDPOINT, "//login.example.com/"),
+        ("https://dnsdist.local/status", "http://dnsdist.local/status"),
+        (ENDPOINT, ENDPOINT),
+        (ENDPOINT, "http://[broken"),
+    ],
+)
+async def test_unsafe_redirect_is_refused(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, source: str, location: str
+) -> None:
+    """The API key stays with the server and encrypted. Loops end."""
+    aioclient_mock.get(source, status=302, headers={"Location": location})
+    client = DnsdistApiClient(async_get_clientsession(hass), source, "secret")
+    with pytest.raises(DnsdistApiError):
+        await client.async_get_status()
+    assert {str(call[1]) for call in aioclient_mock.mock_calls} == {source}
