@@ -109,6 +109,9 @@
       },
       "health_check_failures": {
         "name": "Neúspěšné kontroly"
+      },
+      "dynamic_blocks": {
+        "name": "Dynamické blokace"
       }
     },
     "binary_sensor": {

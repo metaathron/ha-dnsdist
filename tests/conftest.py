@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
 from typing import Any
+from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
 import pytest
@@ -85,3 +87,14 @@ def entry() -> MockConfigEntry:
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Allow Home Assistant to load custom_components in every test."""
+
+
+@pytest.fixture(autouse=True)
+def no_dynamic_blocks() -> Generator[None]:
+    """Answer the second request of every update."""
+    with patch(
+        "custom_components.dnsdist.api.DnsdistApiClient.async_get_dynamic_blocks",
+        create=True,
+        return_value={},
+    ):
+        yield

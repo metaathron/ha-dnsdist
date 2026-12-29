@@ -50,6 +50,17 @@ class DnsdistApiClient:
 
         return payload
 
+    async def async_get_dynamic_blocks(self) -> dict[str, dict[str, Any]]:
+        """Fetch the clients and domains that are blocked at the moment."""
+        payload = await self._async_request(
+            "GET", f"{self.root}/jsonstat", {"command": "dynblocklist"}
+        )
+        if not isinstance(payload, dict) or not all(
+            isinstance(block, dict) for block in payload.values()
+        ):
+            raise DnsdistApiError("dnsdist API returned unexpected payload")
+        return payload
+
     async def async_clear_cache(self, pool: str) -> None:
         """Remove everything from the cache of a pool."""
         await self._async_request(

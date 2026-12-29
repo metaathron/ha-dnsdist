@@ -21,6 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # Added to the data that comes from dnsdist.
 KEY_CPU_USAGE = "cpu_usage"
+KEY_DYNAMIC_BLOCKS = "dynamic_blocks"
 
 
 class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -66,7 +67,19 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise UpdateFailed(str(err)) from err
 
         data[KEY_CPU_USAGE] = self._cpu_usage(data["statistics"])
+        data[KEY_DYNAMIC_BLOCKS] = await self._async_get_dynamic_blocks()
         return data
+
+    async def _async_get_dynamic_blocks(self) -> dict[str, dict[str, Any]] | None:
+        """Return the dynamic blocks, or None if dnsdist does not tell."""
+        if self.client.root is None:
+            return None
+        try:
+            return await self.client.async_get_dynamic_blocks()
+        except DnsdistApiError as err:
+            # Can be left out of dnsdist or hidden by a proxy. The rest works.
+            _LOGGER.debug("Dynamic blocks are not available: %s", err)
+            return None
 
     def _cpu_usage(self, statistics: dict[str, Any]) -> float | None:
         """Work out the CPU usage since the previous poll in percent.

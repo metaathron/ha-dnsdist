@@ -109,6 +109,9 @@
       },
       "health_check_failures": {
         "name": "Failed Health Checks"
+      },
+      "dynamic_blocks": {
+        "name": "Dynamic Blocks"
       }
     },
     "binary_sensor": {

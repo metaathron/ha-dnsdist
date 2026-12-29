@@ -12,6 +12,8 @@ CONF_VERIFY_SSL = "verify_ssl"
 DEFAULT_SCAN_INTERVAL = 30
 MIN_SCAN_INTERVAL = 5
 REQUEST_TIMEOUT = 10
+# There can be thousands of dynamic blocks during an attack.
+MAX_LISTED_BLOCKS = 50
 # What the endpoint ends with, unless a proxy changes it.
 STATUS_PATH = "/api/v1/servers/localhost"
 DEFAULT_VERIFY_SSL = True
@@ -21,6 +23,7 @@ PLATFORMS = ["binary_sensor", "button", "sensor"]
 MAIN_DEVICE_ID = "instance"
 
 ATTR_ADDRESS = "address"
+ATTR_BLOCKS = "blocks"
 ATTR_PROTOCOL = "protocol"
 ATTR_SERVER_ID = "id"
 ATTR_SERVER_NAME = "name"

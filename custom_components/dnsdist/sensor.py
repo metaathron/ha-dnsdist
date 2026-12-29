@@ -22,7 +22,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .coordinator import KEY_CPU_USAGE, DnsdistConfigEntry, DnsdistDataUpdateCoordinator
+from .const import ATTR_BLOCKS, MAX_LISTED_BLOCKS
+from .coordinator import (
+    KEY_CPU_USAGE,
+    KEY_DYNAMIC_BLOCKS,
+    DnsdistConfigEntry,
+    DnsdistDataUpdateCoordinator,
+)
 from .entity import DnsdistMainEntity, DnsdistServerEntity
 
 
@@ -274,6 +280,8 @@ async def async_setup_entry(
     entities: list[CoordinatorEntity] = [
         DnsdistMainSensor(coordinator, description) for description in MAIN_SENSORS
     ]
+    if coordinator.client.root is not None:
+        entities.append(DnsdistDynamicBlocksSensor(coordinator))
 
     for server_name in sorted(coordinator.server_names):
         known_servers.add(server_name)
@@ -327,6 +335,60 @@ class DnsdistMainSensor(DnsdistMainEntity, SensorEntity):
     def native_value(self) -> Any:
         """Return sensor value."""
         return self.entity_description.value_fn(self.coordinator.data or {})
+
+
+class DnsdistDynamicBlocksSensor(DnsdistMainEntity, SensorEntity):
+    """The number and list of clients and domains blocked at the moment."""
+
+    _attr_icon = "mdi:shield-off-outline"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_translation_key = "dynamic_blocks"
+    # Changes on every update and would only fill the database.
+    _unrecorded_attributes = frozenset({ATTR_BLOCKS})
+
+    def __init__(self, coordinator: DnsdistDataUpdateCoordinator) -> None:
+        """Initialize sensor."""
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{self._entry_id}_main_dynamic_blocks"
+
+    @property
+    def _blocks(self) -> dict[str, dict[str, Any]] | None:
+        """Return the blocks without those that only warn."""
+        blocks = self.coordinator.data.get(KEY_DYNAMIC_BLOCKS)
+        if blocks is None:
+            return None
+        return {
+            target: block
+            for target, block in blocks.items()
+            if not block.get("warning")
+        }
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the number of blocks."""
+        blocks = self._blocks
+        return None if blocks is None else len(blocks)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """List the blocks, those that stopped the most queries first."""
+        blocks = sorted(
+            (self._blocks or {}).items(),
+            key=lambda item: item[1].get("blocks", 0),
+            reverse=True,
+        )
+        return {
+            ATTR_BLOCKS: [
+                {
+                    "target": target,
+                    "reason": block.get("reason"),
+                    "action": block.get("action"),
+                    "queries": block.get("blocks"),
+                    "seconds_left": block.get("seconds"),
+                }
+                for target, block in blocks[:MAX_LISTED_BLOCKS]
+            ]
+        }
 
 
 class DnsdistServerSensor(DnsdistServerEntity, SensorEntity):
