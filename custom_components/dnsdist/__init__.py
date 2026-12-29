@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import DnsdistApiClient
@@ -47,17 +46,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> b
             known_servers = current_servers
             return
 
-        entity_registry = er.async_get(hass)
         device_registry = dr.async_get(hass)
 
         for server_name in removed_servers:
-            prefix = f"{entry.entry_id}_server_{server_name}_"
-            for entity_entry in er.async_entries_for_config_entry(
-                entity_registry, entry.entry_id
-            ):
-                if entity_entry.unique_id.startswith(prefix):
-                    entity_registry.async_remove(entity_entry.entity_id)
-
+            # Home Assistant removes the entities of the device along with it.
             device = device_registry.async_get_device_by_identifier(
                 (DOMAIN, f"{entry.entry_id}_server_{server_name}"), entry.entry_id
             )

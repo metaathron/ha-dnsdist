@@ -166,3 +166,16 @@ async def test_backends_with_the_same_name(
     assert hass.states.get("binary_sensor.dnsdist_dns_state").state == STATE_ON
     entity_id = "binary_sensor.dnsdist_dns_192_0_2_2_53_state"
     assert hass.states.get(entity_id).state == STATE_OFF
+
+
+async def test_removed_backend_with_a_similar_name(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Removing dns does not touch dns_2."""
+    aioclient_mock.get(ENDPOINT, json=status(backend("dns"), backend("dns_2")))
+    await setup_entry(hass, entry)
+    await _refresh(hass, entry, aioclient_mock, json=status(backend("dns_2")))
+    entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    backends = [entity for entity in entities if "_server_" in entity.unique_id]
+    assert len(backends) == 5
+    assert all("_server_dns_2_" in entity.unique_id for entity in backends)
