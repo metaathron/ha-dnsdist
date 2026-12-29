@@ -47,6 +47,12 @@ class DnsdistServerSensorDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
 
 
+def _backend_latency(server: dict[str, Any]) -> float | None:
+    """Return the latency over UDP, or over TCP, TLS and HTTPS if UDP is not used."""
+    latency = server.get("latency")
+    return latency or server.get("tcpLatency", latency)
+
+
 # Between the entry ID and the name of a rule in unique IDs.
 RULE_PREFIX = "_rule_"
 
@@ -233,7 +239,7 @@ SERVER_SENSORS: tuple[DnsdistServerSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.MILLISECONDS,
         suggested_display_precision=1,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda server: server.get("latency"),
+        value_fn=_backend_latency,
     ),
     DnsdistServerSensorDescription(
         key="drop_rate",

@@ -8,6 +8,10 @@
 - Sensors with the number of matches of every rule. They are off by default and can be turned on in the options.
 - Backends have sensors of outstanding queries, queries per second and failed health checks. They are disabled by default. Failed health checks need dnsdist 1.9 or newer.
 
+### Fixed
+
+- Backends that are asked over TLS or HTTPS show their latency instead of zero.
+
 ## v1.3.0
 
 ### Fixed

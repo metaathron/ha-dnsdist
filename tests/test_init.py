@@ -293,3 +293,25 @@ async def test_optional_sensors_of_a_backend(
     expected = {"outstanding": "3", "qps": "4.5", "health_check_failures": "6"}
     for key, value in expected.items():
         assert hass.states.get(f"sensor.dnsdist_quad9_{key}").state == value
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ({"latency": 20.5, "tcpLatency": 93.5}, "20.5"),
+        ({"latency": 0, "tcpLatency": 24.5}, "24.5"),
+        ({"latency": 0}, "0"),
+        ({"latency": None, "tcpLatency": None}, STATE_UNKNOWN),
+    ],
+)
+async def test_latency_of_a_backend(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    values: dict,
+    expected: str,
+) -> None:
+    """dnsdist measures UDP and the rest apart."""
+    aioclient_mock.get(ENDPOINT, json=status(backend("quad9", **values)))
+    await setup_entry(hass, entry)
+    assert hass.states.get("sensor.dnsdist_quad9_latency").state == expected
