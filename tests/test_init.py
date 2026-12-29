@@ -70,6 +70,7 @@ async def test_entities(
         "sensor.dnsdist_server_cache_misses": "400",
         "sensor.dnsdist_server_cache_hit_rate": "60.0",
         "sensor.dnsdist_server_dropped": "15",
+        "sensor.dnsdist_server_latency": "12.5",
         "sensor.dnsdist_server_security_status": "ok",
         "sensor.dnsdist_server_send_errors": "7",
         "sensor.dnsdist_server_timeouts": "8",

@@ -65,6 +65,12 @@ def _cache_hit_rate(data: dict[str, Any]) -> float | None:
     return hits / (hits + misses) * 100 if hits + misses else None
 
 
+def _latency(data: dict[str, Any]) -> float | None:
+    """Return the average latency of the last 1000 queries over UDP."""
+    microseconds = data.get("statistics", {}).get("latency-avg1000")
+    return None if microseconds is None else microseconds / 1000
+
+
 def _dropped(data: dict[str, Any]) -> float | None:
     """Return the number of queries dropped for any reason."""
     statistics = data.get("statistics", {})
@@ -79,6 +85,15 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
         icon="mdi:cancel",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=_dropped,
+    ),
+    DnsdistMainSensorDescription(
+        key="latency",
+        translation_key="latency",
+        icon="mdi:timer",
+        native_unit_of_measurement=UnitOfTime.MILLISECONDS,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_latency,
     ),
     DnsdistMainSensorDescription(
         key="security_status",

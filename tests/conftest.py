@@ -55,6 +55,7 @@ def status(*backends: dict[str, Any]) -> dict[str, Any]:
             "downstream-send-errors": 7,
             "downstream-timeouts": 8,
             "security-status": 1,
+            "latency-avg1000": 12500.0,
             "acl-drops": 1,
             "dyn-blocked": 2,
             "no-policy": 3,
