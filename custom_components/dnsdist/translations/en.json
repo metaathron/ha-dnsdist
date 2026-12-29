@@ -5,9 +5,12 @@
       "user": {
         "title": "Set up dnsdist",
         "data": {
-          "endpoint": "Endpoint",
+          "endpoint": "Address",
           "api_key": "API key",
           "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "endpoint": "For example http://192.168.1.1:8083. The path of the API is added automatically."
         }
       },
       "reauth_confirm": {
@@ -20,9 +23,12 @@
       "reconfigure": {
         "title": "Reconfigure dnsdist",
         "data": {
-          "endpoint": "Endpoint",
+          "endpoint": "Address",
           "api_key": "API key",
           "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "endpoint": "For example http://192.168.1.1:8083. The path of the API is added automatically."
         }
       }
     },

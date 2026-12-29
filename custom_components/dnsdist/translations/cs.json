@@ -5,9 +5,12 @@
       "user": {
         "title": "Nastavení dnsdist",
         "data": {
-          "endpoint": "Adresa API",
+          "endpoint": "Adresa",
           "api_key": "API klíč",
           "verify_ssl": "Ověřovat SSL certifikát"
+        },
+        "data_description": {
+          "endpoint": "Například http://192.168.1.1:8083. Cesta k API se doplní sama."
         }
       },
       "reauth_confirm": {
@@ -20,9 +23,12 @@
       "reconfigure": {
         "title": "Změna nastavení dnsdist",
         "data": {
-          "endpoint": "Adresa API",
+          "endpoint": "Adresa",
           "api_key": "API klíč",
           "verify_ssl": "Ověřovat SSL certifikát"
+        },
+        "data_description": {
+          "endpoint": "Například http://192.168.1.1:8083. Cesta k API se doplní sama."
         }
       }
     },

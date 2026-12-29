@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
+from aiohttp import ClientConnectorCertificateError
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
@@ -150,3 +151,72 @@ async def test_reconfigure_keeps_the_input_after_an_error(
         )
     assert result["errors"] == {"base": "cannot_connect"}
     assert result["data_schema"]({}) == values
+
+
+def _certificate_error() -> DnsdistApiError:
+    err = DnsdistApiError("boom")
+    err.__cause__ = ClientConnectorCertificateError(MagicMock(), ValueError("expired"))
+    return err
+
+
+PATH = "/api/v1/servers/localhost"
+HTTP = f"http://dns.local:8083{PATH}"
+HTTPS = f"https://dns.local:8083{PATH}"
+
+
+@pytest.mark.parametrize(
+    ("address", "results", "tried", "stored"),
+    [
+        ("http://dns.local:8083", [None], [HTTP], HTTP),
+        (" https://dns.local:8083/ ", [None], [HTTPS], HTTPS),
+        (HTTP, [None], [HTTP], HTTP),
+        ("http://proxy/dns", [None], ["http://proxy/dns"], "http://proxy/dns"),
+        ("dns.local:8083", [None], [HTTPS], HTTPS),
+        ("dns.local:8083", [DnsdistApiError("boom"), None], [HTTPS, HTTP], HTTP),
+        # The key must not go out unencrypted.
+        ("dns.local:8083", [_certificate_error()], [HTTPS], None),
+        ("dns.local:8083", [DnsdistApiAuthError("no")], [HTTPS], None),
+    ],
+)
+async def test_address_is_completed(
+    hass: HomeAssistant,
+    address: str,
+    results: list[Exception | None],
+    tried: list[str],
+    stored: str | None,
+) -> None:
+    """The server is enough; the rest is worked out."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    validate = AsyncMock(side_effect=results)
+    with (
+        patch(VALIDATE, new=validate),
+        patch("custom_components.dnsdist.async_setup_entry", return_value=True),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**ENTRY_DATA, CONF_ENDPOINT: address}
+        )
+    assert [call.args[1][CONF_ENDPOINT] for call in validate.await_args_list] == tried
+    if stored is None:
+        assert result["type"] is FlowResultType.FORM
+    else:
+        assert result["data"][CONF_ENDPOINT] == stored
+
+
+@pytest.mark.parametrize(
+    "address", ["dnsdist.local:8083", "http://dnsdist.local:8083/"]
+)
+async def test_short_address_of_a_configured_server(
+    hass: HomeAssistant, entry: MockConfigEntry, address: str
+) -> None:
+    """The same server is recognized however its address is written."""
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**ENTRY_DATA, CONF_ENDPOINT: address}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"

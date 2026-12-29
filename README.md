@@ -39,7 +39,7 @@ Requires Home Assistant 2026.8 or newer.
 2. Click **Add Integration**  
 3. Select **dnsdist**  
 4. Enter:
-   - API endpoint (e.g. `http://<host>:8083/api/v1/servers/localhost`)
+   - Address (e.g. `http://<host>:8083`). The path `/api/v1/servers/localhost` is added automatically. Without `http://` or `https://`, HTTPS is tried first.
    - API key  
 
 ---

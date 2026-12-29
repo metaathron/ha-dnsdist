@@ -7,6 +7,7 @@
 - A sensor with the number of dynamic blocks. The blocked clients and domains are listed in its attribute.
 - Sensors with the number of matches of every rule. They are off by default and can be turned on in the options.
 - Backends have sensors of outstanding queries, queries per second and failed health checks. They are disabled by default. Failed health checks need dnsdist 1.9 or newer.
+- The address of the server is enough for the setup, the path of the API is added automatically.
 
 ### Fixed
 

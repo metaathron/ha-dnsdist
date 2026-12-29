@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlparse
 
+from aiohttp import ClientConnectorCertificateError
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, OptionsFlowWithReload
 from homeassistant.core import callback
@@ -28,6 +29,7 @@ from .const import (
     DEFAULT_VERIFY_SSL,
     DOMAIN,
     MIN_SCAN_INTERVAL,
+    STATUS_PATH,
 )
 
 # Hidden while typing; the eye icon in the field shows the value.
@@ -35,14 +37,27 @@ SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
 def _normalize_endpoint(endpoint: str) -> str:
-    """Normalize endpoint."""
-    return endpoint.strip().rstrip("/")
+    """Add the path of the API, unless there is another one."""
+    endpoint = endpoint.strip().rstrip("/")
+    if "/" not in endpoint.partition("://")[2]:
+        endpoint += STATUS_PATH
+    return endpoint
 
 
-def _entry_matches_endpoint(entry: ConfigEntry, endpoint: str) -> bool:
-    """Check if another entry already uses endpoint."""
-    return _normalize_endpoint(entry.data[CONF_ENDPOINT]) == _normalize_endpoint(
-        endpoint
+def _possible_endpoints(address: str) -> list[str]:
+    """Return what the entered address can mean, the safest first."""
+    address = address.strip()
+    if "://" in address:
+        return [_normalize_endpoint(address)]
+    return [
+        _normalize_endpoint(f"{scheme}://{address}") for scheme in ("https", "http")
+    ]
+
+
+def _entry_matches_endpoint(entry: ConfigEntry, address: str) -> bool:
+    """Check if another entry already uses the address."""
+    return _normalize_endpoint(entry.data[CONF_ENDPOINT]) in _possible_endpoints(
+        address
     )
 
 
@@ -55,6 +70,26 @@ async def _validate_input(hass, data: dict[str, Any]) -> None:
         data[CONF_VERIFY_SSL],
     )
     await client.async_get_status()
+
+
+async def _async_find_endpoint(hass, data: dict[str, Any]) -> dict[str, Any]:
+    """Return the data with the endpoint that works."""
+    *others, last = _possible_endpoints(data[CONF_ENDPOINT])
+    for endpoint in others:
+        found = {**data, CONF_ENDPOINT: endpoint}
+        try:
+            await _validate_input(hass, found)
+        except DnsdistApiAuthError:
+            raise
+        except DnsdistApiError as err:
+            # The key must not go out unencrypted just because of a certificate.
+            if isinstance(err.__cause__, ClientConnectorCertificateError):
+                raise
+        else:
+            return found
+    found = {**data, CONF_ENDPOINT: last}
+    await _validate_input(hass, found)
+    return found
 
 
 class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -76,7 +111,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             normalized = {
-                CONF_ENDPOINT: _normalize_endpoint(user_input[CONF_ENDPOINT]),
+                CONF_ENDPOINT: user_input[CONF_ENDPOINT],
                 CONF_API_KEY: user_input[CONF_API_KEY].strip(),
                 CONF_VERIFY_SSL: user_input.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),
             }
@@ -88,7 +123,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="already_configured")
 
             try:
-                await _validate_input(self.hass, normalized)
+                normalized = await _async_find_endpoint(self.hass, normalized)
             except DnsdistApiAuthError:
                 errors["base"] = "invalid_auth"
             except DnsdistApiError:
@@ -144,7 +179,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             normalized = {
-                CONF_ENDPOINT: _normalize_endpoint(user_input[CONF_ENDPOINT]),
+                CONF_ENDPOINT: user_input[CONF_ENDPOINT],
                 CONF_API_KEY: user_input[CONF_API_KEY].strip(),
                 CONF_VERIFY_SSL: user_input.get(
                     CONF_VERIFY_SSL,
@@ -160,7 +195,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="already_configured")
 
             try:
-                await _validate_input(self.hass, normalized)
+                normalized = await _async_find_endpoint(self.hass, normalized)
             except DnsdistApiAuthError:
                 errors["base"] = "invalid_auth"
             except DnsdistApiError:
