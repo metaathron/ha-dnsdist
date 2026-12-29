@@ -126,3 +126,19 @@ async def test_outage_makes_entities_unavailable(
 
     await _refresh(hass, entry, aioclient_mock, json=status(backend("quad9")))
     assert hass.states.get(entity_id).state == "1.0"
+
+
+def _devices(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
+    """Return the names of all devices."""
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return {device.name for device in devices}
+
+
+async def test_backend_without_a_name(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """newServer("192.0.2.1") is identified by its address."""
+    aioclient_mock.get(ENDPOINT, json=status(backend("")))
+    await setup_entry(hass, entry)
+    assert _devices(hass, entry) == {"DNSdist Server", "DNSdist 192.0.2.1:53"}
+    assert hass.states.get("sensor.dnsdist_192_0_2_1_53_queries").state == "100"

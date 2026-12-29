@@ -57,19 +57,21 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise UpdateFailed(str(err)) from err
 
     @property
+    def servers(self) -> dict[str, dict[str, Any]]:
+        """Return the backends by the name they are shown and identified by."""
+        servers: dict[str, dict[str, Any]] = {}
+        for server in (self.data or {}).get("servers", []):
+            # The name is optional in dnsdist, the address is not.
+            name = str(server.get("name") or "").strip() or server.get("address")
+            if name:
+                servers[name] = server
+        return servers
+
+    @property
     def server_names(self) -> set[str]:
         """Return current backend names."""
-        servers = self.data.get("servers", []) if self.data else []
-        return {
-            str(server.get("name", "")).strip()
-            for server in servers
-            if str(server.get("name", "")).strip()
-        }
+        return set(self.servers)
 
     def get_server(self, name: str) -> dict[str, Any] | None:
         """Return backend data by name."""
-        servers = self.data.get("servers", []) if self.data else []
-        for server in servers:
-            if str(server.get("name", "")).strip() == name:
-                return server
-        return None
+        return self.servers.get(name)
