@@ -45,6 +45,13 @@ DROP_REASONS = (
 )
 
 
+def _cache_hit_rate(data: dict[str, Any]) -> float | None:
+    """Return the share of queries answered from the cache since the start."""
+    statistics = data.get("statistics", {})
+    hits, misses = statistics.get("cache-hits", 0), statistics.get("cache-misses", 0)
+    return hits / (hits + misses) * 100 if hits + misses else None
+
+
 def _dropped(data: dict[str, Any]) -> float | None:
     """Return the number of queries dropped for any reason."""
     statistics = data.get("statistics", {})
@@ -59,6 +66,15 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
         icon="mdi:cancel",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=_dropped,
+    ),
+    DnsdistMainSensorDescription(
+        key="cache_hit_rate",
+        translation_key="cache_hit_rate",
+        icon="mdi:database-check-outline",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_cache_hit_rate,
     ),
     DnsdistMainSensorDescription(
         key="send_errors",

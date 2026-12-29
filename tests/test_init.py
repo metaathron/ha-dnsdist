@@ -68,6 +68,7 @@ async def test_entities(
         "sensor.dnsdist_server_self_answered": "10",
         "sensor.dnsdist_server_cache_hits": "600",
         "sensor.dnsdist_server_cache_misses": "400",
+        "sensor.dnsdist_server_cache_hit_rate": "60.0",
         "sensor.dnsdist_server_dropped": "15",
         "sensor.dnsdist_server_send_errors": "7",
         "sensor.dnsdist_server_timeouts": "8",
@@ -243,3 +244,15 @@ async def test_cpu_usage(
             assert (
                 state == STATE_UNKNOWN if expected is None else float(state) == expected
             )
+
+
+async def test_cache_hit_rate_without_a_cache(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Nothing to divide by is not an error."""
+    data = status()
+    data["statistics"] |= {"cache-hits": 0, "cache-misses": 0}
+    aioclient_mock.get(ENDPOINT, json=data)
+    await setup_entry(hass, entry)
+    entity_id = "sensor.dnsdist_server_cache_hit_rate"
+    assert hass.states.get(entity_id).state == STATE_UNKNOWN

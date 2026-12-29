@@ -89,6 +89,9 @@
       },
       "timeouts": {
         "name": "Timeouts"
+      },
+      "cache_hit_rate": {
+        "name": "Cache Hit Rate"
       }
     },
     "binary_sensor": {

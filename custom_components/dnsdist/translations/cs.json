@@ -89,6 +89,9 @@
       },
       "timeouts": {
         "name": "Nezodpovězeno včas"
+      },
+      "cache_hit_rate": {
+        "name": "Úspěšnost mezipaměti"
       }
     },
     "binary_sensor": {
