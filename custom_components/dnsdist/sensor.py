@@ -38,6 +38,8 @@ class DnsdistMainSensorDescription(SensorEntityDescription):
     """Description of a main dnsdist sensor."""
 
     value_fn: Callable[[dict[str, Any]], Any]
+    # Added once there is a value, as some installations never have one.
+    optional: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -113,6 +115,7 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
     ),
     DnsdistMainSensorDescription(
         key="security_status",
+        optional=True,
         translation_key="security_status",
         icon="mdi:shield-check-outline",
         device_class=SensorDeviceClass.ENUM,
@@ -124,6 +127,7 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
     ),
     DnsdistMainSensorDescription(
         key="cache_hit_rate",
+        optional=True,
         translation_key="cache_hit_rate",
         icon="mdi:database-check-outline",
         native_unit_of_measurement=PERCENTAGE,
@@ -288,7 +292,9 @@ async def async_setup_entry(
     known_servers: set[str] = set()
 
     entities: list[CoordinatorEntity] = [
-        DnsdistMainSensor(coordinator, description) for description in MAIN_SENSORS
+        DnsdistMainSensor(coordinator, description)
+        for description in MAIN_SENSORS
+        if not description.optional
     ]
 
     for server_name in sorted(coordinator.server_names):
@@ -323,21 +329,24 @@ async def async_setup_entry(
         coordinator.async_add_listener(_async_add_new_server_entities)
     )
 
-    has_dynamic_blocks = False
+    optional: list[DnsdistMainSensor | DnsdistDynamicBlocksSensor] = [
+        DnsdistMainSensor(coordinator, description)
+        for description in MAIN_SENSORS
+        if description.optional
+    ]
+    optional.append(DnsdistDynamicBlocksSensor(coordinator))
 
     @callback
-    def _async_add_dynamic_blocks() -> None:
-        """Add the sensor once dnsdist answers. Smaller builds never do."""
-        nonlocal has_dynamic_blocks
-        if (
-            not has_dynamic_blocks
-            and coordinator.data.get(KEY_DYNAMIC_BLOCKS) is not None
-        ):
-            has_dynamic_blocks = True
-            async_add_entities([DnsdistDynamicBlocksSensor(coordinator)])
+    def _async_add_optional_sensors() -> None:
+        """Add the sensors that have got their first value."""
+        ready = [sensor for sensor in optional if sensor.native_value is not None]
+        for sensor in ready:
+            optional.remove(sensor)
+        if ready:
+            async_add_entities(ready)
 
-    _async_add_dynamic_blocks()
-    entry.async_on_unload(coordinator.async_add_listener(_async_add_dynamic_blocks))
+    _async_add_optional_sensors()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_optional_sensors))
 
     known_rules: set[str] = set()
 

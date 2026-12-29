@@ -64,12 +64,25 @@ async def test_errors_are_shown(
     assert err.value.translation_key == "no_cache"
 
 
+async def test_no_button_without_a_cache(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """It appears once dnsdist has something to clear."""
+    aioclient_mock.get(ENDPOINT, json={**status(), "pools": POOLS[1:2]})
+    await setup_entry(hass, entry)
+    assert hass.states.get(BUTTON) is None
+
+    entry.runtime_data.async_set_updated_data({**status(), "pools": POOLS})
+    await hass.async_block_till_done()
+    assert hass.states.get(BUTTON)
+
+
 async def test_no_button_without_the_address(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """Behind some proxies there is no telling where the cache is managed."""
     endpoint = "http://proxy.local/dnsdist-status"
-    aioclient_mock.get(endpoint, json=status())
+    aioclient_mock.get(endpoint, json={**status(), "pools": POOLS})
     entry = MockConfigEntry(domain=DOMAIN, data={**ENTRY_DATA, CONF_ENDPOINT: endpoint})
     await setup_entry(hass, entry)
     assert hass.states.get("sensor.dnsdist_server_uptime")

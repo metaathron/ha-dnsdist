@@ -122,6 +122,15 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return servers
 
     @property
+    def cached_pools(self) -> list[str]:
+        """Return the names of pools that have a cache."""
+        return [
+            pool["name"]
+            for pool in (self.data or {}).get("pools", [])
+            if pool.get("cacheSize")
+        ]
+
+    @property
     def rules(self) -> dict[str, dict[str, Any]]:
         """Return the rules by the name they are shown and identified by.
 

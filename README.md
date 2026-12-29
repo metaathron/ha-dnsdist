@@ -59,17 +59,17 @@ Represents the dnsdist instance.
 - `dnsdist_self_answered`
 - `dnsdist_cache_hits`
 - `dnsdist_cache_misses`
-- `dnsdist_cache_hit_rate` – share of queries answered from the cache since dnsdist started
+- `dnsdist_cache_hit_rate` – share of queries answered from the cache since dnsdist started; missing without a cache
 - `dnsdist_cpu_usage` – 100 % is one core, so dnsdist with more threads can go above it
 - `dnsdist_dropped` – queries stopped by the ACL, rules or dynamic blocks, invalid ones and those with no backend available
 - `dnsdist_send_errors` and `dnsdist_timeouts` – queries that could not be sent to a backend or were not answered in time
 - `dnsdist_latency` – average of the last 1000 queries over UDP
-- `dnsdist_security_status` – whether dnsdist recommends or requires an upgrade; unknown for builds that are not official releases
+- `dnsdist_security_status` – whether dnsdist recommends or requires an upgrade; missing if dnsdist does not know, for example in builds that are not official releases
 - `dnsdist_dynamic_blocks` – number of clients and domains blocked at the moment, up to 50 of them are listed in the `blocks` attribute
 - `dnsdist_rule_<name>` – number of matches of every rule, only if **Sensors of rules** is turned on in the options
 
 **Button:**
-- `dnsdist_clear_cache` – clears the cache of all pools
+- `dnsdist_clear_cache` – clears the cache of all pools; missing without a cache
 
 The button and dynamic blocks need an endpoint that ends with `/api/v1/servers/localhost`. The sensor of dynamic blocks is missing if dnsdist does not report them, for example in the smaller of the two OpenWrt packages (`dnsdist`, not `dnsdist-full`).
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -21,8 +21,22 @@ async def async_setup_entry(
 ) -> None:
     """Set up the dnsdist button from a config entry."""
     coordinator = entry.runtime_data
-    if coordinator.client.root is not None:
-        async_add_entities([DnsdistClearCacheButton(coordinator)])
+    added = False
+
+    @callback
+    def _async_add_button() -> None:
+        """Add the button once there is a cache to clear."""
+        nonlocal added
+        if (
+            not added
+            and coordinator.client.root is not None
+            and coordinator.cached_pools
+        ):
+            added = True
+            async_add_entities([DnsdistClearCacheButton(coordinator)])
+
+    _async_add_button()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_button))
 
 
 class DnsdistClearCacheButton(DnsdistMainEntity, ButtonEntity):
@@ -39,11 +53,7 @@ class DnsdistClearCacheButton(DnsdistMainEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Clear the caches."""
-        pools = [
-            pool["name"]
-            for pool in self.coordinator.data.get("pools", [])
-            if pool.get("cacheSize")
-        ]
+        pools = self.coordinator.cached_pools
         if not pools:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="no_cache"

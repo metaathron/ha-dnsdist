@@ -251,32 +251,36 @@ async def test_cpu_usage(
 async def test_cache_hit_rate_without_a_cache(
     hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """Nothing to divide by is not an error."""
+    """There is no sensor until the cache is used."""
     data = status()
     data["statistics"] |= {"cache-hits": 0, "cache-misses": 0}
     aioclient_mock.get(ENDPOINT, json=data)
     await setup_entry(hass, entry)
     entity_id = "sensor.dnsdist_server_cache_hit_rate"
-    assert hass.states.get(entity_id).state == STATE_UNKNOWN
+    assert hass.states.get(entity_id) is None
+
+    await _refresh(hass, entry, aioclient_mock, json=status())
+    assert hass.states.get(entity_id).state == "60.0"
 
 
 @pytest.mark.parametrize(
     ("number", "expected"),
-    [(0, STATE_UNKNOWN), (2, "upgrade_recommended"), (3, "upgrade_required")],
+    [(0, None), (2, "upgrade_recommended"), (3, "upgrade_required")],
 )
 async def test_security_status(
     hass: HomeAssistant,
     entry: MockConfigEntry,
     aioclient_mock: AiohttpClientMocker,
     number: int,
-    expected: str,
+    expected: str | None,
 ) -> None:
     """The numbers of dnsdist are shown as words."""
     data = status()
     data["statistics"]["security-status"] = number
     aioclient_mock.get(ENDPOINT, json=data)
     await setup_entry(hass, entry)
-    assert hass.states.get("sensor.dnsdist_server_security_status").state == expected
+    state = hass.states.get("sensor.dnsdist_server_security_status")
+    assert (state.state if state else None) == expected
 
 
 async def test_optional_sensors_of_a_backend(
