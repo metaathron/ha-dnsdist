@@ -76,7 +76,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             normalized = {
                 CONF_ENDPOINT: _normalize_endpoint(user_input[CONF_ENDPOINT]),
-                CONF_API_KEY: user_input[CONF_API_KEY],
+                CONF_API_KEY: user_input[CONF_API_KEY].strip(),
                 CONF_VERIFY_SSL: user_input.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),
             }
 
@@ -117,7 +117,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         entry = self._get_reauth_entry()
 
         if user_input is not None:
-            data = {**entry.data, CONF_API_KEY: user_input[CONF_API_KEY]}
+            data = {**entry.data, CONF_API_KEY: user_input[CONF_API_KEY].strip()}
             try:
                 await _validate_input(self.hass, data)
             except DnsdistApiAuthError:
@@ -144,7 +144,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             normalized = {
                 CONF_ENDPOINT: _normalize_endpoint(user_input[CONF_ENDPOINT]),
-                CONF_API_KEY: user_input[CONF_API_KEY],
+                CONF_API_KEY: user_input[CONF_API_KEY].strip(),
                 CONF_VERIFY_SSL: user_input.get(
                     CONF_VERIFY_SSL,
                     entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),

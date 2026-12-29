@@ -24,7 +24,12 @@ from .conftest import ENDPOINT, ENTRY_DATA
 VALIDATE = "custom_components.dnsdist.config_flow._validate_input"
 SETUP = "custom_components.dnsdist.async_setup_entry"
 
-USER_INPUT = {**ENTRY_DATA, CONF_ENDPOINT: f" {ENDPOINT}/ "}
+# Values pasted from a terminal often come with stray whitespace.
+USER_INPUT = {
+    **ENTRY_DATA,
+    CONF_ENDPOINT: f" {ENDPOINT}/ ",
+    CONF_API_KEY: "secret\n",
+}
 
 
 async def _start_flow(hass: HomeAssistant) -> str:
