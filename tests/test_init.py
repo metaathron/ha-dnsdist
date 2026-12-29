@@ -179,3 +179,16 @@ async def test_removed_backend_with_a_similar_name(
     backends = [entity for entity in entities if "_server_" in entity.unique_id]
     assert len(backends) == 5
     assert all("_server_dns_2_" in entity.unique_id for entity in backends)
+
+
+async def test_backend_that_returns(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A backend can be taken out of dnsdist and put back."""
+    aioclient_mock.get(ENDPOINT, json=status(backend("quad9")))
+    await setup_entry(hass, entry)
+    await _refresh(hass, entry, aioclient_mock, json=status())
+    assert _devices(hass, entry) == {"DNSdist Server"}
+    await _refresh(hass, entry, aioclient_mock, json=status(backend("quad9")))
+    assert hass.states.get("binary_sensor.dnsdist_quad9_state").state == STATE_ON
+    assert hass.states.get("sensor.dnsdist_quad9_queries").state == "100"

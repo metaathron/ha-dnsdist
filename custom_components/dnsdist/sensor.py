@@ -159,6 +159,8 @@ async def async_setup_entry(
     def _async_add_new_server_entities() -> None:
         nonlocal known_servers
         current = coordinator.server_names
+        # Forget the removed ones, so that they are added again if they return.
+        known_servers &= current
         new_servers = sorted(current - known_servers)
         if not new_servers:
             return
