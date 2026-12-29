@@ -3,6 +3,7 @@
 ### New
 
 - Sensors of the CPU usage, average latency, cache hit rate, dropped queries, send errors, timeouts and security status.
+- The sensor of dropped queries shows in its attributes why they were dropped.
 - A button that clears the cache of all pools.
 - A sensor with the number of dynamic blocks. The blocked clients and domains are listed in its attribute.
 - Sensors with the number of matches of every rule. They are off by default and can be turned on in the options.

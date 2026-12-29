@@ -319,3 +319,21 @@ async def test_latency_of_a_backend(
     aioclient_mock.get(ENDPOINT, json=status(backend("quad9", **values)))
     await setup_entry(hass, entry)
     assert hass.states.get("sensor.dnsdist_quad9_latency").state == expected
+
+
+async def test_drop_reasons(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The attributes tell what the total is made of."""
+    aioclient_mock.get(ENDPOINT, json=status())
+    await setup_entry(hass, entry)
+    state = hass.states.get("sensor.dnsdist_server_dropped")
+    reasons = {
+        "acl": 1,
+        "rules": 5,
+        "dynamic_blocks": 2,
+        "invalid": 4,
+        "no_backend": 3,
+    }
+    assert {key: state.attributes.get(key) for key in reasons} == reasons
+    assert int(state.state) == sum(reasons.values())

@@ -40,6 +40,7 @@ class DnsdistMainSensorDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
     # Added once there is a value, as some installations never have one.
     optional: bool = False
+    attributes_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -59,13 +60,23 @@ def _backend_latency(server: dict[str, Any]) -> float | None:
 RULE_PREFIX = "_rule_"
 
 # The reasons for which dnsdist drops a query. It has no total of its own.
-DROP_REASONS = (
-    "acl-drops",
-    "dyn-blocked",
-    "no-policy",
-    "noncompliant-queries",
-    "rule-drop",
-)
+DROP_REASONS = {
+    "acl": "acl-drops",
+    "rules": "rule-drop",
+    "dynamic_blocks": "dyn-blocked",
+    "invalid": "noncompliant-queries",
+    "no_backend": "no-policy",
+}
+
+
+def _drop_reasons(data: dict[str, Any]) -> dict[str, float]:
+    """Return the number of dropped queries for every reason."""
+    statistics = data.get("statistics", {})
+    return {
+        reason: statistics[key]
+        for reason, key in DROP_REASONS.items()
+        if key in statistics
+    }
 
 
 # As dnsdist numbers them; zero is an unknown status or an unreleased version.
@@ -91,9 +102,8 @@ def _latency(data: dict[str, Any]) -> float | None:
 
 def _dropped(data: dict[str, Any]) -> float | None:
     """Return the number of queries dropped for any reason."""
-    statistics = data.get("statistics", {})
-    drops = [statistics[key] for key in DROP_REASONS if key in statistics]
-    return sum(drops) if drops else None
+    drops = _drop_reasons(data)
+    return sum(drops.values()) if drops else None
 
 
 MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
@@ -103,6 +113,7 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
         icon="mdi:cancel",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=_dropped,
+        attributes_fn=_drop_reasons,
     ),
     DnsdistMainSensorDescription(
         key="latency",
@@ -392,6 +403,13 @@ class DnsdistMainSensor(DnsdistMainEntity, SensorEntity):
     def native_value(self) -> Any:
         """Return sensor value."""
         return self.entity_description.value_fn(self.coordinator.data or {})
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the details of the value, if there are any."""
+        if self.entity_description.attributes_fn is None:
+            return None
+        return self.entity_description.attributes_fn(self.coordinator.data or {})
 
 
 class DnsdistDynamicBlocksSensor(DnsdistMainEntity, SensorEntity):

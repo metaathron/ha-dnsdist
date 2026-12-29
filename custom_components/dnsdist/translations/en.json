@@ -92,7 +92,24 @@
         "name": "CPU Usage"
       },
       "dropped": {
-        "name": "Dropped Queries"
+        "name": "Dropped Queries",
+        "state_attributes": {
+          "acl": {
+            "name": "Refused by ACL"
+          },
+          "rules": {
+            "name": "Rules"
+          },
+          "dynamic_blocks": {
+            "name": "Dynamic blocks"
+          },
+          "invalid": {
+            "name": "Invalid queries"
+          },
+          "no_backend": {
+            "name": "No backend available"
+          }
+        }
       },
       "send_errors": {
         "name": "Send Errors"

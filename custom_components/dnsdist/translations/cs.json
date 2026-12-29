@@ -92,7 +92,24 @@
         "name": "Využití procesoru"
       },
       "dropped": {
-        "name": "Zahozené dotazy"
+        "name": "Zahozené dotazy",
+        "state_attributes": {
+          "acl": {
+            "name": "Odmítnuto v ACL"
+          },
+          "rules": {
+            "name": "Pravidla"
+          },
+          "dynamic_blocks": {
+            "name": "Dynamické blokace"
+          },
+          "invalid": {
+            "name": "Neplatné dotazy"
+          },
+          "no_backend": {
+            "name": "Nedostupný backend"
+          }
+        }
       },
       "send_errors": {
         "name": "Chyby odeslání"

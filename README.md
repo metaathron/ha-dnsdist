@@ -61,7 +61,7 @@ Represents the dnsdist instance.
 - `dnsdist_cache_misses`
 - `dnsdist_cache_hit_rate` – share of queries answered from the cache since dnsdist started; missing without a cache
 - `dnsdist_cpu_usage` – 100 % is one core, so dnsdist with more threads can go above it
-- `dnsdist_dropped` – queries stopped by the ACL, rules or dynamic blocks, invalid ones and those with no backend available
+- `dnsdist_dropped` – queries stopped by the ACL, rules or dynamic blocks, invalid ones and those with no backend available; the attributes show the number for every reason
 - `dnsdist_send_errors` and `dnsdist_timeouts` – queries that could not be sent to a backend or were not answered in time
 - `dnsdist_latency` – average of the last 1000 queries over UDP
 - `dnsdist_security_status` – whether dnsdist recommends or requires an upgrade; missing if dnsdist does not know, for example in builds that are not official releases
