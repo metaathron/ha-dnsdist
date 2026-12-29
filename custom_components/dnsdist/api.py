@@ -48,7 +48,13 @@ class DnsdistApiClient:
         except (ClientError, TimeoutError, ValueError) as err:
             raise DnsdistApiError(f"dnsdist API request failed: {err}") from err
 
-        if not isinstance(payload, dict):
+        # Without this check, JSON from something else, such as a proxy, would
+        # look like a dnsdist with no backends and their devices would be removed.
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(payload.get("statistics"), dict)
+            or not isinstance(payload.get("servers"), list)
+        ):
             raise DnsdistApiError("dnsdist API returned unexpected payload")
 
         return payload

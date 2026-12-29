@@ -48,6 +48,9 @@ async def test_rejected_key(
         {"exc": TimeoutError()},
         {"text": "not json"},
         {"json": ["unexpected"]},
+        {"json": {"error": "bad gateway"}},
+        {"json": {"queries": 5, "uptime": 10}},
+        {"json": {"statistics": {}, "servers": None}},
     ],
 )
 async def test_other_errors(
