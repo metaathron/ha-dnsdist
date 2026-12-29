@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+from time import monotonic
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -17,6 +18,9 @@ from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN, MIN_SCAN_I
 type DnsdistConfigEntry = ConfigEntry[DnsdistDataUpdateCoordinator]
 
 _LOGGER = logging.getLogger(__name__)
+
+# Added to the data that comes from dnsdist.
+KEY_CPU_USAGE = "cpu_usage"
 
 
 class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -41,6 +45,9 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
         )
 
+        # Time and CPU milliseconds of the previous poll.
+        self._last_cpu: tuple[float, float] | None = None
+
         super().__init__(
             hass,
             _LOGGER,
@@ -52,11 +59,30 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from API."""
         try:
-            return await self.client.async_get_status()
+            data = await self.client.async_get_status()
         except DnsdistApiAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except DnsdistApiError as err:
             raise UpdateFailed(str(err)) from err
+
+        data[KEY_CPU_USAGE] = self._cpu_usage(data["statistics"])
+        return data
+
+    def _cpu_usage(self, statistics: dict[str, Any]) -> float | None:
+        """Work out the CPU usage since the previous poll in percent.
+
+        Like in top, 100 % is one core, so several threads can take more.
+        """
+        try:
+            used = statistics["cpu-user-msec"] + statistics["cpu-sys-msec"]
+        except KeyError:
+            return None
+        now = monotonic()
+        previous, self._last_cpu = self._last_cpu, (now, used)
+        # The counters start from zero when dnsdist restarts.
+        if previous is None or now <= previous[0] or used < previous[1]:
+            return None
+        return (used - previous[1]) / 10 / (now - previous[0])
 
     @property
     def servers(self) -> dict[str, dict[str, Any]]:

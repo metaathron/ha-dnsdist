@@ -12,12 +12,12 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfInformation, UnitOfTime
+from homeassistant.const import PERCENTAGE, UnitOfInformation, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .coordinator import DnsdistConfigEntry, DnsdistDataUpdateCoordinator
+from .coordinator import KEY_CPU_USAGE, DnsdistConfigEntry, DnsdistDataUpdateCoordinator
 from .entity import DnsdistMainEntity, DnsdistServerEntity
 
 
@@ -36,6 +36,15 @@ class DnsdistServerSensorDescription(SensorEntityDescription):
 
 
 MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
+    DnsdistMainSensorDescription(
+        key="cpu_usage",
+        translation_key="cpu_usage",
+        icon="mdi:cpu-64-bit",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.get(KEY_CPU_USAGE),
+    ),
     DnsdistMainSensorDescription(
         key="uptime",
         translation_key="uptime",

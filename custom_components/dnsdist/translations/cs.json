@@ -77,6 +77,9 @@
       },
       "drop_rate": {
         "name": "Míra zahazování"
+      },
+      "cpu_usage": {
+        "name": "Využití procesoru"
       }
     },
     "binary_sensor": {

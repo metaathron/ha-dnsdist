@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -207,3 +209,34 @@ async def test_backend_removed_while_home_assistant_was_off(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert _devices(hass, entry) == {"DNSdist Server", "DNSdist quad9"}
+
+
+async def test_cpu_usage(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The usage is worked out from two polls and survives a restart of dnsdist."""
+    entity_id = "sensor.dnsdist_server_cpu_usage"
+
+    def cpu(user: int, system: int) -> dict:
+        data = status()
+        data["statistics"] |= {"cpu-user-msec": user, "cpu-sys-msec": system}
+        return data
+
+    with patch("custom_components.dnsdist.coordinator.monotonic") as clock:
+        clock.return_value = 100
+        aioclient_mock.get(ENDPOINT, json=cpu(5000, 1000))
+        await setup_entry(hass, entry)
+        assert hass.states.get(entity_id).state == STATE_UNKNOWN
+
+        for seconds, response, expected in (
+            (110, cpu(9000, 2000), 50),
+            (120, cpu(27000, 4000), 200),
+            (130, cpu(10, 10), None),
+            (140, cpu(510, 510), 10),
+        ):
+            clock.return_value = seconds
+            await _refresh(hass, entry, aioclient_mock, json=response)
+            state = hass.states.get(entity_id).state
+            assert (
+                state == STATE_UNKNOWN if expected is None else float(state) == expected
+            )
