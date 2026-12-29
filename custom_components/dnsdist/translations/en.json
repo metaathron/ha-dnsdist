@@ -115,6 +115,19 @@
       "state": {
         "name": "State"
       }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "Clear Cache"
+      }
+    }
+  },
+  "exceptions": {
+    "no_cache": {
+      "message": "No pool of dnsdist has a cache."
+    },
+    "clear_cache_failed": {
+      "message": "Clearing the cache failed: {error}"
     }
   }
 }

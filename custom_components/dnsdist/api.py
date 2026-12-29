@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote, urlencode
 
 from aiohttp import ClientError, ClientResponseError, ClientSession, ClientTimeout
+from yarl import URL
 
-from .const import REQUEST_TIMEOUT
+from .const import REQUEST_TIMEOUT, STATUS_PATH
 
 
 class DnsdistApiError(Exception):
@@ -27,31 +29,15 @@ class DnsdistApiClient:
     api_key: str
     verify_ssl: bool = True
 
+    @property
+    def root(self) -> str | None:
+        """Return the address the other parts of the API are under, if known."""
+        root = self.endpoint.removesuffix(STATUS_PATH)
+        return root if root != self.endpoint else None
+
     async def async_get_status(self) -> dict[str, Any]:
         """Fetch status from dnsdist."""
-        headers = {"X-API-Key": self.api_key}
-
-        try:
-            async with self.session.get(
-                self.endpoint,
-                headers=headers,
-                ssl=self.verify_ssl,
-                timeout=ClientTimeout(total=REQUEST_TIMEOUT),
-            ) as response:
-                if response.status in (401, 403):
-                    raise DnsdistApiAuthError("Invalid API key")
-                response.raise_for_status()
-                payload = await response.json()
-        except DnsdistApiAuthError:
-            raise
-        except ClientResponseError as err:
-            raise DnsdistApiError(
-                f"dnsdist API returned HTTP {err.status}: {err.message}"
-            ) from err
-        except TimeoutError as err:
-            raise DnsdistApiError("dnsdist did not answer in time") from err
-        except (ClientError, ValueError) as err:
-            raise DnsdistApiError(f"dnsdist API request failed: {err}") from err
+        payload = await self._async_request("GET", self.endpoint)
 
         # Without this check, JSON from something else, such as a proxy, would
         # look like a dnsdist with no backends and their devices would be removed.
@@ -63,3 +49,42 @@ class DnsdistApiClient:
             raise DnsdistApiError("dnsdist API returned unexpected payload")
 
         return payload
+
+    async def async_clear_cache(self, pool: str) -> None:
+        """Remove everything from the cache of a pool."""
+        await self._async_request(
+            "DELETE",
+            f"{self.root}/api/v1/cache",
+            # The root and everything below it.
+            {"pool": pool, "name": ".", "suffix": ""},
+        )
+
+    async def _async_request(
+        self, method: str, url: str, params: dict[str, str] | None = None
+    ) -> Any:
+        """Send a request and return the decoded answer."""
+        try:
+            async with self.session.request(
+                method,
+                # Encoded here, because dnsdist does not take a plus for a space.
+                URL(f"{url}?{urlencode(params, quote_via=quote)}", encoded=True)
+                if params
+                else url,
+                headers={"X-API-Key": self.api_key},
+                ssl=self.verify_ssl,
+                timeout=ClientTimeout(total=REQUEST_TIMEOUT),
+            ) as response:
+                if response.status in (401, 403):
+                    raise DnsdistApiAuthError("Invalid API key")
+                response.raise_for_status()
+                return await response.json()
+        except DnsdistApiAuthError:
+            raise
+        except ClientResponseError as err:
+            raise DnsdistApiError(
+                f"dnsdist API returned HTTP {err.status}: {err.message}"
+            ) from err
+        except TimeoutError as err:
+            raise DnsdistApiError("dnsdist did not answer in time") from err
+        except (ClientError, ValueError) as err:
+            raise DnsdistApiError(f"dnsdist API request failed: {err}") from err

@@ -115,6 +115,19 @@
       "state": {
         "name": "Stav"
       }
+    },
+    "button": {
+      "clear_cache": {
+        "name": "Vymazat mezipaměť"
+      }
+    }
+  },
+  "exceptions": {
+    "no_cache": {
+      "message": "Žádný pool dnsdistu nemá mezipaměť."
+    },
+    "clear_cache_failed": {
+      "message": "Vymazání mezipaměti selhalo: {error}"
     }
   }
 }

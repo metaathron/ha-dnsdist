@@ -68,7 +68,7 @@ async def test_other_errors(
 async def test_timeout() -> None:
     """The limit is well below the five minutes of the shared session."""
     session = MagicMock()
-    session.get.side_effect = TimeoutError
+    session.request.side_effect = TimeoutError
     with pytest.raises(DnsdistApiError, match="did not answer in time"):
         await DnsdistApiClient(session, ENDPOINT, "secret").async_get_status()
-    assert session.get.call_args.kwargs["timeout"].total == 10
+    assert session.request.call_args.kwargs["timeout"].total == 10
