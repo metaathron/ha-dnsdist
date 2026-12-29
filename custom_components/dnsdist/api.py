@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from aiohttp import ClientError, ClientResponseError, ClientSession
+from aiohttp import ClientError, ClientResponseError, ClientSession, ClientTimeout
+
+from .const import REQUEST_TIMEOUT
 
 
 class DnsdistApiError(Exception):
@@ -34,6 +36,7 @@ class DnsdistApiClient:
                 self.endpoint,
                 headers=headers,
                 ssl=self.verify_ssl,
+                timeout=ClientTimeout(total=REQUEST_TIMEOUT),
             ) as response:
                 if response.status in (401, 403):
                     raise DnsdistApiAuthError("Invalid API key")
@@ -45,7 +48,9 @@ class DnsdistApiClient:
             raise DnsdistApiError(
                 f"dnsdist API returned HTTP {err.status}: {err.message}"
             ) from err
-        except (ClientError, TimeoutError, ValueError) as err:
+        except TimeoutError as err:
+            raise DnsdistApiError("dnsdist did not answer in time") from err
+        except (ClientError, ValueError) as err:
             raise DnsdistApiError(f"dnsdist API request failed: {err}") from err
 
         # Without this check, JSON from something else, such as a proxy, would
