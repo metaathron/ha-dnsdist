@@ -125,3 +125,22 @@ async def test_scan_interval_has_a_minimum(
     )
     coordinator = DnsdistDataUpdateCoordinator(hass, AsyncMock(), entry)
     assert coordinator.update_interval.total_seconds() == 5
+
+
+async def test_reconfigure_keeps_the_input_after_an_error(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """The user corrects the mistake instead of typing everything again."""
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    values = {
+        **ENTRY_DATA,
+        CONF_ENDPOINT: "http://new.local:8083/api",
+        CONF_API_KEY: "x",
+    }
+    with patch(VALIDATE, new=AsyncMock(side_effect=DnsdistApiError("boom"))):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], values
+        )
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert result["data_schema"]({}) == values

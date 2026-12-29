@@ -172,7 +172,7 @@ class DnsdistConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=_build_config_schema(entry.data),
+            data_schema=_build_config_schema(user_input or entry.data),
             errors=errors,
         )
 
