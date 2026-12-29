@@ -59,6 +59,19 @@ Represents the dnsdist instance.
 - `dnsdist_self_answered`
 - `dnsdist_cache_hits`
 - `dnsdist_cache_misses`
+- `dnsdist_cache_hit_rate` – share of queries answered from the cache since dnsdist started
+- `dnsdist_cpu_usage` – 100 % is one core, so dnsdist with more threads can go above it
+- `dnsdist_dropped` – queries stopped by the ACL, rules or dynamic blocks, invalid ones and those with no backend available
+- `dnsdist_send_errors` and `dnsdist_timeouts` – queries that could not be sent to a backend or were not answered in time
+- `dnsdist_latency` – average of the last 1000 queries over UDP
+- `dnsdist_security_status` – whether dnsdist recommends or requires an upgrade; unknown for builds that are not official releases
+- `dnsdist_dynamic_blocks` – number of clients and domains blocked at the moment, up to 50 of them are listed in the `blocks` attribute
+- `dnsdist_rule_<name>` – number of matches of every rule, only if **Sensors of rules** is turned on in the options
+
+**Button:**
+- `dnsdist_clear_cache` – clears the cache of all pools
+
+The button and dynamic blocks need an endpoint that ends with `/api/v1/servers/localhost`.
 
 ---
 
@@ -71,6 +84,9 @@ Each upstream server from dnsdist (`servers[]`) is represented as its own device
 - `dnsdist_<name>_responses`
 - `dnsdist_<name>_latency`
 - `dnsdist_<name>_drop_rate`
+- `dnsdist_<name>_outstanding` – queries waiting for an answer (disabled by default)
+- `dnsdist_<name>_qps` – queries per second (disabled by default)
+- `dnsdist_<name>_health_check_failures` – needs dnsdist 1.9 or newer (disabled by default)
 
 **Binary sensor:**
 - `dnsdist_<name>_state`
@@ -96,7 +112,9 @@ Each upstream server from dnsdist (`servers[]`) is represented as its own device
 - Dynamic device creation and removal
 - Query and response statistics
 - Self-answered queries tracking
-- Cache statistics (hits/misses)
+- Cache statistics (hits/misses, hit rate) and a button that clears the cache
+- CPU usage, latency, dropped and failed queries, security status
+- Dynamic blocks and, optionally, matches of rules
 - Backend health monitoring (state, latency, drop rate)
 - Configurable polling interval
 

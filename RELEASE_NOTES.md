@@ -1,3 +1,13 @@
+## v1.4.0
+
+### New
+
+- Sensors of the CPU usage, average latency, cache hit rate, dropped queries, send errors, timeouts and security status.
+- A button that clears the cache of all pools.
+- A sensor with the number of dynamic blocks. The blocked clients and domains are listed in its attribute.
+- Sensors with the number of matches of every rule. They are off by default and can be turned on in the options.
+- Backends have sensors of outstanding queries, queries per second and failed health checks. They are disabled by default. Failed health checks need dnsdist 1.9 or newer.
+
 ## v1.3.0
 
 ### Fixed
