@@ -41,7 +41,11 @@
       "init": {
         "title": "Možnosti dnsdist",
         "data": {
-          "scan_interval": "Interval aktualizace (sekundy)"
+          "scan_interval": "Interval aktualizace (sekundy)",
+          "rule_sensors": "Senzory pravidel"
+        },
+        "data_description": {
+          "rule_sensors": "Přidá pro každé pravidlo dnsdistu senzor s počtem použití."
         }
       }
     }
@@ -112,6 +116,9 @@
       },
       "dynamic_blocks": {
         "name": "Dynamické blokace"
+      },
+      "rule_matches": {
+        "name": "Pravidlo {rule}"
       }
     },
     "binary_sensor": {

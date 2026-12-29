@@ -19,10 +19,11 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import ATTR_BLOCKS, MAX_LISTED_BLOCKS
+from .const import ATTR_ACTION, ATTR_BLOCKS, ATTR_RULE, MAX_LISTED_BLOCKS
 from .coordinator import (
     KEY_CPU_USAGE,
     KEY_DYNAMIC_BLOCKS,
@@ -45,6 +46,9 @@ class DnsdistServerSensorDescription(SensorEntityDescription):
 
     value_fn: Callable[[dict[str, Any]], Any]
 
+
+# Between the entry ID and the name of a rule in unique IDs.
+RULE_PREFIX = "_rule_"
 
 # The reasons for which dnsdist drops a query. It has no total of its own.
 DROP_REASONS = (
@@ -315,6 +319,30 @@ async def async_setup_entry(
         coordinator.async_add_listener(_async_add_new_server_entities)
     )
 
+    known_rules: set[str] = set()
+
+    @callback
+    def _async_update_rule_entities() -> None:
+        """Add new rules and remove those that are gone or not wanted any more."""
+        nonlocal known_rules
+        current = set(coordinator.rules)
+        prefix = f"{entry.entry_id}{RULE_PREFIX}"
+        registry = er.async_get(hass)
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if (
+                entity.unique_id.startswith(prefix)
+                and entity.unique_id.removeprefix(prefix) not in current
+            ):
+                registry.async_remove(entity.entity_id)
+        if new_rules := sorted(current - known_rules):
+            async_add_entities(
+                DnsdistRuleSensor(coordinator, name) for name in new_rules
+            )
+        known_rules = current
+
+    _async_update_rule_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_update_rule_entities))
+
 
 class DnsdistMainSensor(DnsdistMainEntity, SensorEntity):
     """Main dnsdist sensor."""
@@ -388,6 +416,45 @@ class DnsdistDynamicBlocksSensor(DnsdistMainEntity, SensorEntity):
                 }
                 for target, block in blocks[:MAX_LISTED_BLOCKS]
             ]
+        }
+
+
+class DnsdistRuleSensor(DnsdistMainEntity, SensorEntity):
+    """The number of queries that matched a rule."""
+
+    _attr_icon = "mdi:filter-outline"
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_translation_key = "rule_matches"
+    _unrecorded_attributes = frozenset({ATTR_ACTION, ATTR_RULE})
+
+    def __init__(self, coordinator: DnsdistDataUpdateCoordinator, name: str) -> None:
+        """Initialize sensor."""
+        super().__init__(coordinator)
+        self._rule_name = name
+        self._attr_translation_placeholders = {"rule": name}
+        self._attr_unique_id = f"{self._entry_id}{RULE_PREFIX}{name}"
+
+    @property
+    def suggested_object_id(self) -> str:
+        """Tell the rules apart in entity IDs."""
+        return f"rule_{self._rule_name}"
+
+    @property
+    def _rule(self) -> dict[str, Any]:
+        """Return the rule as dnsdist reports it."""
+        return self.coordinator.rules.get(self._rule_name, {})
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the number of matches."""
+        return self._rule.get("matches")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return what the rule matches and what it does."""
+        return {
+            ATTR_RULE: self._rule.get("rule"),
+            ATTR_ACTION: self._rule.get("action"),
         }
 
 

@@ -41,7 +41,11 @@
       "init": {
         "title": "dnsdist options",
         "data": {
-          "scan_interval": "Scan interval (seconds)"
+          "scan_interval": "Scan interval (seconds)",
+          "rule_sensors": "Sensors of rules"
+        },
+        "data_description": {
+          "rule_sensors": "Adds a sensor with the number of matches for every rule of dnsdist."
         }
       }
     }
@@ -112,6 +116,9 @@
       },
       "dynamic_blocks": {
         "name": "Dynamic Blocks"
+      },
+      "rule_matches": {
+        "name": "Rule {rule}"
       }
     },
     "binary_sensor": {

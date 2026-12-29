@@ -13,7 +13,14 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import DnsdistApiAuthError, DnsdistApiClient, DnsdistApiError
-from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN, MIN_SCAN_INTERVAL
+from .const import (
+    CONF_RULE_SENSORS,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    MAX_RULE_NAME,
+    MIN_SCAN_INTERVAL,
+)
 
 type DnsdistConfigEntry = ConfigEntry[DnsdistDataUpdateCoordinator]
 
@@ -113,6 +120,27 @@ class DnsdistDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if name:
                 servers[name] = server
         return servers
+
+    @property
+    def rules(self) -> dict[str, dict[str, Any]]:
+        """Return the rules by the name they are shown and identified by.
+
+        Empty, unless the user wants sensors of them. The ID that dnsdist gives
+        them is no use, because it is new after every start.
+        """
+        rules: dict[str, dict[str, Any]] = {}
+        if not self.config_entry.options.get(CONF_RULE_SENSORS):
+            return rules
+        for rule in (self.data or {}).get("rules", []):
+            # The name is optional and dnsdist older than 1.9 does not report it.
+            # What a rule matches can be a very long text.
+            text = (rule.get("name") or rule.get("rule") or "")[:MAX_RULE_NAME]
+            name, number = text, 1
+            while name in rules:
+                number += 1
+                name = f"{text} ({number})"
+            rules[name] = rule
+        return rules
 
     @property
     def server_names(self) -> set[str]:

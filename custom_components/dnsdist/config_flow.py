@@ -21,6 +21,7 @@ from .api import DnsdistApiAuthError, DnsdistApiClient, DnsdistApiError
 from .const import (
     CONF_API_KEY,
     CONF_ENDPOINT,
+    CONF_RULE_SENSORS,
     CONF_SCAN_INTERVAL,
     CONF_VERIFY_SSL,
     DEFAULT_SCAN_INTERVAL,
@@ -197,6 +198,10 @@ class DnsdistOptionsFlow(OptionsFlowWithReload):
                             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
                         ),
                     ): vol.All(vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL)),
+                    vol.Required(
+                        CONF_RULE_SENSORS,
+                        default=self.config_entry.options.get(CONF_RULE_SENSORS, False),
+                    ): bool,
                 }
             ),
         )

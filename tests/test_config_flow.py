@@ -14,6 +14,7 @@ from custom_components.dnsdist.api import DnsdistApiAuthError, DnsdistApiError
 from custom_components.dnsdist.const import (
     CONF_API_KEY,
     CONF_ENDPOINT,
+    CONF_RULE_SENSORS,
     CONF_SCAN_INTERVAL,
     DOMAIN,
 )
@@ -101,7 +102,7 @@ async def test_reconfigure(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 
 
 async def test_options_flow(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    """The scan interval is stored in the options."""
+    """The options are stored and sensors of rules are off by default."""
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["step_id"] == "init"
@@ -109,7 +110,7 @@ async def test_options_flow(hass: HomeAssistant, entry: MockConfigEntry) -> None
         result["flow_id"], {CONF_SCAN_INTERVAL: 60}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_SCAN_INTERVAL: 60}
+    assert entry.options == {CONF_SCAN_INTERVAL: 60, CONF_RULE_SENSORS: False}
 
 
 @pytest.mark.parametrize("interval", [-10, 0, 1])
