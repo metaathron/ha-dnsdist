@@ -192,3 +192,18 @@ async def test_backend_that_returns(
     await _refresh(hass, entry, aioclient_mock, json=status(backend("quad9")))
     assert hass.states.get("binary_sensor.dnsdist_quad9_state").state == STATE_ON
     assert hass.states.get("sensor.dnsdist_quad9_queries").state == "100"
+
+
+async def test_backend_removed_while_home_assistant_was_off(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Its device does not stay forever."""
+    aioclient_mock.get(ENDPOINT, json=status(backend("quad9"), backend("google")))
+    await setup_entry(hass, entry)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(ENDPOINT, json=status(backend("quad9")))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _devices(hass, entry) == {"DNSdist Server", "DNSdist quad9"}

@@ -35,29 +35,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: DnsdistConfigEntry) -> b
         .id
     )
 
-    known_servers = set(coordinator.server_names)
-
     @callback
     def _remove_missing_servers() -> None:
-        nonlocal known_servers
-        current_servers = set(coordinator.server_names)
-        removed_servers = known_servers - current_servers
-        if not removed_servers:
-            known_servers = current_servers
-            return
-
+        """Remove the devices, and so the entities, of backends that are gone."""
+        prefix = f"{entry.entry_id}_server_"
+        current = {f"{prefix}{name}" for name in coordinator.server_names}
         device_registry = dr.async_get(hass)
-
-        for server_name in removed_servers:
-            # Home Assistant removes the entities of the device along with it.
-            device = device_registry.async_get_device_by_identifier(
-                (DOMAIN, f"{entry.entry_id}_server_{server_name}"), entry.entry_id
-            )
-            if device is not None:
+        for device in list(
+            dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+        ):
+            if any(
+                domain == DOMAIN
+                and identifier.startswith(prefix)
+                and identifier not in current
+                for domain, identifier in device.identifiers
+            ):
                 device_registry.async_remove_device(device.id)
 
-        known_servers = current_servers
-
+    # Right away too, for those that went while Home Assistant was off.
+    _remove_missing_servers()
     entry.async_on_unload(coordinator.async_add_listener(_remove_missing_servers))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
