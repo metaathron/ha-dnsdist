@@ -10,6 +10,7 @@ CONF_SCAN_INTERVAL = "scan_interval"
 CONF_VERIFY_SSL = "verify_ssl"
 
 DEFAULT_SCAN_INTERVAL = 30
+MIN_SCAN_INTERVAL = 5
 DEFAULT_VERIFY_SSL = True
 
 PLATFORMS = ["sensor", "binary_sensor"]

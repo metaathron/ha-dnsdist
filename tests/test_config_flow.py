@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -17,6 +17,7 @@ from custom_components.dnsdist.const import (
     CONF_SCAN_INTERVAL,
     DOMAIN,
 )
+from custom_components.dnsdist.coordinator import DnsdistDataUpdateCoordinator
 
 from .conftest import ENDPOINT, ENTRY_DATA
 
@@ -104,3 +105,23 @@ async def test_options_flow(hass: HomeAssistant, entry: MockConfigEntry) -> None
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == {CONF_SCAN_INTERVAL: 60}
+
+
+@pytest.mark.parametrize("interval", [-10, 0, 1])
+async def test_scan_interval_has_a_minimum(
+    hass: HomeAssistant, entry: MockConfigEntry, interval: int
+) -> None:
+    """dnsdist must not be asked without a pause."""
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {CONF_SCAN_INTERVAL: interval}
+        )
+
+    # Stored by an older version.
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_SCAN_INTERVAL: interval}
+    )
+    coordinator = DnsdistDataUpdateCoordinator(hass, AsyncMock(), entry)
+    assert coordinator.update_interval.total_seconds() == 5

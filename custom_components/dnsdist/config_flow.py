@@ -26,6 +26,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
+    MIN_SCAN_INTERVAL,
 )
 
 # Hidden while typing; the eye icon in the field shows the value.
@@ -195,7 +196,7 @@ class DnsdistOptionsFlow(OptionsFlowWithReload):
                         default=self.config_entry.options.get(
                             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
                         ),
-                    ): vol.Coerce(int),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL)),
                 }
             ),
         )
