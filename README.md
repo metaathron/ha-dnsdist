@@ -82,6 +82,7 @@ Each upstream server from dnsdist (`servers[]`) is represented as its own device
 - `name`
 
 **Behavior:**
+- A backend without a name is called by its address; if several backends share a name, the address is added to the others
 - Devices are created automatically when a new backend appears
 - Devices are removed automatically when a backend disappears
 

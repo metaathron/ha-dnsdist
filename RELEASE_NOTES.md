@@ -1,3 +1,18 @@
+## v1.3.0
+
+### Fixed
+
+- Backends without a name are shown, called by their address.
+- All backends that share a name are shown. The first one keeps its entities, the others have their address in the name.
+- Removing a backend no longer removes the entities of another one whose name starts the same, such as `dns` and `dns_2`.
+- A backend that was removed from dnsdist and returns gets its entities back without a restart.
+- Backends that were removed while Home Assistant was off no longer stay forever.
+- An address that returns something else than the status of dnsdist is refused, and such an answer no longer removes the devices of all backends.
+- An outage is reported after 10 seconds instead of up to 5 minutes.
+- The scan interval has a minimum of 5 seconds. Zero made Home Assistant ask without a pause.
+- **Reconfigure** keeps the entered values after an error.
+- Whitespace around the API key is ignored.
+
 ## v1.2.0
 
 ### New
