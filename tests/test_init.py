@@ -70,6 +70,7 @@ async def test_entities(
         "sensor.dnsdist_server_cache_misses": "400",
         "sensor.dnsdist_server_cache_hit_rate": "60.0",
         "sensor.dnsdist_server_dropped": "15",
+        "sensor.dnsdist_server_security_status": "ok",
         "sensor.dnsdist_server_send_errors": "7",
         "sensor.dnsdist_server_timeouts": "8",
         "sensor.dnsdist_quad9_queries": "100",
@@ -256,3 +257,22 @@ async def test_cache_hit_rate_without_a_cache(
     await setup_entry(hass, entry)
     entity_id = "sensor.dnsdist_server_cache_hit_rate"
     assert hass.states.get(entity_id).state == STATE_UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("number", "expected"),
+    [(0, STATE_UNKNOWN), (2, "upgrade_recommended"), (3, "upgrade_required")],
+)
+async def test_security_status(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    number: int,
+    expected: str,
+) -> None:
+    """The numbers of dnsdist are shown as words."""
+    data = status()
+    data["statistics"]["security-status"] = number
+    aioclient_mock.get(ENDPOINT, json=data)
+    await setup_entry(hass, entry)
+    assert hass.states.get("sensor.dnsdist_server_security_status").state == expected

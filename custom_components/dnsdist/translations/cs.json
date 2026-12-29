@@ -92,6 +92,14 @@
       },
       "cache_hit_rate": {
         "name": "Úspěšnost mezipaměti"
+      },
+      "security_status": {
+        "name": "Stav zabezpečení",
+        "state": {
+          "ok": "V pořádku",
+          "upgrade_recommended": "Doporučena aktualizace",
+          "upgrade_required": "Nutná aktualizace"
+        }
       }
     },
     "binary_sensor": {

@@ -12,7 +12,12 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, UnitOfInformation, UnitOfTime
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfInformation,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -45,6 +50,14 @@ DROP_REASONS = (
 )
 
 
+# As dnsdist numbers them; zero is an unknown status or an unreleased version.
+SECURITY_STATUSES = {
+    1: "ok",
+    2: "upgrade_recommended",
+    3: "upgrade_required",
+}
+
+
 def _cache_hit_rate(data: dict[str, Any]) -> float | None:
     """Return the share of queries answered from the cache since the start."""
     statistics = data.get("statistics", {})
@@ -66,6 +79,17 @@ MAIN_SENSORS: tuple[DnsdistMainSensorDescription, ...] = (
         icon="mdi:cancel",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=_dropped,
+    ),
+    DnsdistMainSensorDescription(
+        key="security_status",
+        translation_key="security_status",
+        icon="mdi:shield-check-outline",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=list(SECURITY_STATUSES.values()),
+        value_fn=lambda data: SECURITY_STATUSES.get(
+            data.get("statistics", {}).get("security-status")
+        ),
     ),
     DnsdistMainSensorDescription(
         key="cache_hit_rate",

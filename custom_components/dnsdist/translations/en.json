@@ -92,6 +92,14 @@
       },
       "cache_hit_rate": {
         "name": "Cache Hit Rate"
+      },
+      "security_status": {
+        "name": "Security Status",
+        "state": {
+          "ok": "OK",
+          "upgrade_recommended": "Upgrade recommended",
+          "upgrade_required": "Upgrade required"
+        }
       }
     },
     "binary_sensor": {
